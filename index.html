@@ -56,6 +56,15 @@ main.an-hd .huongdan{display:none}
 .dapan button{background:#f1f3f8;color:var(--cardInk);text-align:start;font-size:clamp(18px,2.4vw,24px);min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:12px;border:2px solid transparent}
 .dapan button .k{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:17px}
 .dapan button:disabled{opacity:1;cursor:default}.dapan button:disabled:not(.dung):not(.sai){opacity:.55}
+.mic{display:block;width:100%;min-height:64px;font-size:20px;background:var(--red);margin-top:8px}
+.mic.to{min-height:84px;font-size:22px}
+.mic.dangnghe{background:#b3122a;animation:nhap 1s ease-in-out infinite}
+@keyframes nhap{50%{transform:scale(1.03)}}
+.micmsg{text-align:center;color:var(--bad);font-weight:600;min-height:0;margin-top:6px}
+.link.xem{display:block;margin:10px auto 0;color:var(--blue)}
+.kq{display:flex;gap:14px;align-items:center;border-radius:18px;padding:12px 16px;margin-bottom:12px;font-size:16px}
+.kq .pt{font-size:44px;font-weight:800;line-height:1;flex:none}
+.kq.tot{background:#e3f7ec}.kq.tot .pt{color:var(--ok)}.kq.kha{background:#fff5d6}.kq.kha .pt{color:#b07800}.kq.yeu{background:#fde8eb}.kq.yeu .pt{color:var(--bad)}
 .hdDoc{text-align:center;color:#5b606b;font-weight:600;margin:6px 0}
 .chuDoc{text-align:center;font-size:clamp(56px,11vw,104px);font-weight:800;line-height:1.15;margin:4px 0 10px}
 .chuDoc.dai{font-size:clamp(32px,6.4vw,60px)}
@@ -323,7 +332,7 @@ window.KHOA.push(
  ]}
 ]});
 window.KHOA.push(
-{cap:'Luyện đọc', ko:'읽기', mota:'Nhìn chữ Hangul, tự đọc to trong 5 giây, rồi xem cách đọc đúng', bai:[
+{cap:'Luyện đọc', ko:'읽기', mota:'Đọc to chữ Hangul, app nghe và chấm % đọc đúng', bai:[
  {ten:'Đọc từ đơn giản (không patchim)', loai:'doc', cau:[
   {doc:'나무',phatAm:'na-mu',nghia:'cái cây'},
   {doc:'바다',phatAm:'ba-da',nghia:'biển'},
@@ -387,7 +396,7 @@ function napBai(c, b){
     const idx = q.dapAn.map((_, i) => i).sort(() => Math.random() - .5);
     return {...q, dapAn: idx.map(i => q.dapAn[i]), dung: idx.indexOf(q.dung)};
   });
-  for (const k in mo) delete mo[k];
+  for (const o of [mo,pct,nghe]) for (const k in o) delete o[k];
   N = BO.length; hienTai = 0; traLoi = new Array(N).fill(null);
   $('nTong').textContent = N; capNhatDiem();
   luu.set('cap', c);
@@ -420,34 +429,81 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const coHangul = s => /[가-힣ㄱ-ㆎ]/.test(s);
 
 // ================= VẼ GIAO DIỆN =================
-let demT = null; const mo = {};
+let demT = null; const mo = {}, pct = {}, nghe = {};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const coMic = !!SR && !CHAM;
+let rec = null;
 function docCau(){ const q = BO[hienTai]; if (q && q.loai!=='doc') doc(q.doc); }
 function moDoc(){ clearInterval(demT); mo[hienTai] = true; ve(); doc(BO[hienTai].doc); }
+// tách chữ Hàn thành phụ âm đầu / nguyên âm / patchim để chấm điểm từng phần
+function tachJamo(s){
+  const out = [];
+  for (const ch of s){
+    const c = ch.codePointAt(0);
+    if (c>=0xAC00 && c<=0xD7A3){ const i=c-0xAC00; out.push('L'+Math.floor(i/588),'V'+Math.floor(i%588/28)); if(i%28) out.push('T'+(i%28)); }
+    else if (/[\p{L}\p{N}]/u.test(ch)) out.push(ch.toLowerCase());
+  }
+  return out;
+}
+function lev(a,b){ const m=a.length,n=b.length; let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+function chamDiem(dich, nghe){ const a=tachJamo(dich), b=tachJamo(nghe); if(!a.length||!b.length) return 0;
+  return Math.max(0, Math.round((1 - lev(a,b)/Math.max(a.length,b.length))*100)); }
+function nhanXet(p){ return p>=90?['Xuất sắc! 완벽해요!','tot']:p>=85?['Rất tốt! 잘했어요!','tot']:p>=65?['Khá rồi, đọc rõ từng âm hơn chút nữa nhé!','kha']:['Cần luyện thêm. Nghe mẫu rồi đọc lại nhé!','yeu']; }
+function batMic(){
+  if (rec){ try{ rec.stop(); }catch(e){} return; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const idx = hienTai, q = BO[idx]; let loi = '';
+  const nut = $('btnMic'), msg = $('micMsg');
+  try{ rec = new SR(); }catch(e){ if(msg) msg.textContent='Trình duyệt này chưa hỗ trợ nhận giọng nói.'; return; }
+  rec.lang = 'ko-KR'; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+  rec.onresult = e => {
+    let best = -1, txt = '';
+    for (const alt of e.results[0]){ const s = Math.max(chamDiem(q.doc, alt.transcript), q.docThuc ? chamDiem(q.docThuc, alt.transcript) : 0); if (s>best){ best=s; txt=alt.transcript; } }
+    if (idx !== hienTai || trangThai!=='hoc') return;
+    nghe[idx] = txt; pct[idx] = best;
+    const cu = traLoi[idx]; traLoi[idx] = (best>=85 || cu===1) ? 1 : 0;
+    mo[idx] = true; capNhatDiem(); ve(); setTimeout(() => doc(q.doc), 500);
+  };
+  rec.onerror = e => { loi = e.error==='not-allowed'||e.error==='service-not-allowed' ? 'Chị chưa cho phép dùng micro. Vào Cài đặt → Safari → Micrô để cho phép nhé.' : e.error==='no-speech' ? 'Em chưa nghe thấy gì, chị bấm lại rồi đọc to hơn nhé.' : 'Máy chưa nghe rõ, chị thử đọc lại nhé.'; };
+  rec.onend = () => { rec = null; const n=$('btnMic'), m=$('micMsg'); if(n){ n.classList.remove('dangnghe'); n.textContent = nghe[idx]!=null ? '🎤 Đọc lại' : '🎤 Bấm rồi đọc to'; } if(m && loi) m.textContent = loi; };
+  try{ rec.start(); if(nut){ nut.classList.add('dangnghe'); nut.textContent='● Đang nghe… chị đọc đi'; } if(msg) msg.textContent=''; }
+  catch(e){ rec = null; if(msg) msg.textContent='Không mở được micro, chị thử lại nhé.'; }
+}
 function veDoc(q, t){
   const daMo = mo[hienTai] || t!==null;
   const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
+  const p = pct[hienTai], daNghe = nghe[hienTai]!=null;
+  const nx = daNghe ? nhanXet(p) : null;
+  const ketQua = daNghe ? `<div class="kq ${nx[1]}"><div class="pt">${p}%</div><div><b>${nx[0]}</b><br><span>Máy nghe được: <b class="ko">«${esc(nghe[hienTai])}»</b></span></div></div>` : '';
+  const nutMic = coMic ? `<button class="mic ${daNghe?'':'to'}" data-tay-bam id="btnMic">${daNghe?'🎤 Đọc lại':'🎤 Bấm rồi đọc to'}</button><div id="micMsg" class="micmsg"></div>` : '';
   giua.innerHTML = `<div class="the">
-    <div class="so"><span>Câu ${hienTai+1}/${N}</span>${daMo?'<button class="loa" data-tay-bam id="btnLoa">🔊 Nghe lại</button>':''}</div>
-    <p class="hdDoc">${daMo?'Cách đọc đúng':'Chị tự đọc to từ này nhé 👇'}</p>
+    <div class="so"><span>Câu ${hienTai+1}/${N}</span>${daMo?'<button class="loa" data-tay-bam id="btnLoa">🔊 Nghe mẫu</button>':''}</div>
+    <p class="hdDoc">${daMo?'Cách đọc đúng':(coMic?'Bấm micro rồi đọc to từ này 👇':'Chị tự đọc to từ này nhé 👇')}</p>
     <div class="chuDoc ko ${q.doc.length>6?'dai':''}">${esc(q.doc)}</div>
-    ${!daMo?`<div class="demWrap"><div class="dem" id="dem" style="--p:0"><span id="demSo">5</span></div></div>
-      <button class="xanh rong" data-tay-bam id="btnMo">Xem cách đọc ngay</button>`:
-    `<div class="lo"><div class="pa">${esc(q.phatAm)}</div>
+    ${!daMo ? (coMic ? `${nutMic}<button class="link xem" data-tay-bam id="btnMo">Không đọc được? Xem cách đọc</button>` :
+      `<div class="demWrap"><div class="dem" id="dem" style="--p:0"><span id="demSo">5</span></div></div>
+      <button class="xanh rong" data-tay-bam id="btnMo">Xem cách đọc ngay</button>`) :
+    `${ketQua}<div class="lo"><div class="pa">${esc(q.phatAm)}</div>
       ${q.docThuc?`<div class="dt">Đọc thực tế: <b class="ko">[${esc(q.docThuc)}]</b></div>`:''}
       <div class="ng">Nghĩa: <b>${esc(q.nghia)}</b></div>
       ${q.ghiChu?`<div class="gc">💡 ${esc(q.ghiChu)}</div>`:''}</div>
-     ${t===null?`<p class="hdDoc">Chị đọc có đúng không?</p><div class="hai"><button data-tay-bam data-tl="1" class="tlok">✓ Tôi đọc đúng</button><button data-tay-bam data-tl="0" class="tlsai">✗ Chưa đúng</button></div>`:
-     `<div class="giai ${t===1?'ok':'bad'}"><b>${t===1?'Giỏi lắm! 잘했어요!':'Không sao, nghe lại và đọc theo vài lần nhé!'}</b><small style="opacity:.7">${goiY} để ${hienTai<N-1?'sang từ tiếp':'xem kết quả'}.</small></div>`}`}
+     ${coMic ? `${nutMic}${t!==null?`<p class="hdDoc">${goiY} để ${hienTai<N-1?'sang từ tiếp':'xem kết quả'}.</p>`:''}` :
+      (t===null?`<p class="hdDoc">Chị đọc có đúng không?</p><div class="hai"><button data-tay-bam data-tl="1" class="tlok">✓ Tôi đọc đúng</button><button data-tay-bam data-tl="0" class="tlsai">✗ Chưa đúng</button></div>`:
+     `<div class="giai ${t===1?'ok':'bad'}"><b>${t===1?'Giỏi lắm! 잘했어요!':'Không sao, nghe lại và đọc theo vài lần nhé!'}</b><small style="opacity:.7">${goiY} để ${hienTai<N-1?'sang từ tiếp':'xem kết quả'}.</small></div>`)}`}
   </div>`;
+  if (coMic) $('btnMic').onclick = batMic;
   if (!daMo){
-    let n = 5; const t0 = Date.now();
-    demT = setInterval(() => {
-      const p = Math.min(1,(Date.now()-t0)/5000), el = document.getElementById('dem');
-      if (!el){ clearInterval(demT); return; }
-      el.style.setProperty('--p', p); document.getElementById('demSo').textContent = Math.max(0, Math.ceil(5 - p*5));
-      if (p>=1) moDoc();
-    }, 100);
     $('btnMo').onclick = moDoc;
+    if (!coMic){
+      const t0 = Date.now();
+      demT = setInterval(() => {
+        const p = Math.min(1,(Date.now()-t0)/5000), el = document.getElementById('dem');
+        if (!el){ clearInterval(demT); return; }
+        el.style.setProperty('--p', p); document.getElementById('demSo').textContent = Math.max(0, Math.ceil(5 - p*5));
+        if (p>=1) moDoc();
+      }, 100);
+    }
   } else {
     $('btnLoa').onclick = () => doc(q.doc);
     giua.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => chon(+b.dataset.tl));
