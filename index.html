@@ -65,6 +65,20 @@ main.an-hd .huongdan{display:none}
 .kq{display:flex;gap:14px;align-items:center;border-radius:18px;padding:12px 16px;margin-bottom:12px;font-size:16px}
 .kq .pt{font-size:44px;font-weight:800;line-height:1;flex:none}
 .kq.tot{background:#e3f7ec}.kq.tot .pt{color:var(--ok)}.kq.kha{background:#fff5d6}.kq.kha .pt{color:#b07800}.kq.yeu{background:#fde8eb}.kq.yeu .pt{color:var(--bad)}
+.cau.nho{font-size:clamp(20px,2.8vw,28px);margin:4px 0 14px}
+.dong{min-height:68px;border:2px dashed #c9cfdb;border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.dong.ok{border:2px solid var(--ok);background:#e3f7ec}.dong.bad{border:2px solid var(--bad);background:#fde8eb}
+.goiy{color:#8a8f9a;padding:0 6px}
+.kho{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.the-tu{background:#f1f3f8;color:var(--cardInk);font-size:clamp(18px,2.4vw,22px);font-weight:700;min-height:52px;padding:8px 16px;border-radius:14px;border:2px solid #d9deea}
+.the-tu.chon{background:#fff;border-color:var(--blue)}
+.the-tu.an{visibility:hidden}
+.the-tu:disabled{opacity:1}
+.hoi{display:grid;gap:8px;margin:6px 0 10px}
+.boicanh{font-size:14px;color:#5b606b;font-weight:600}
+.bong{max-width:88%;padding:10px 14px;border-radius:18px;background:#eef2fb;display:grid;gap:2px}
+.bong.a{border-top-left-radius:4px}
+.bong b{font-size:13px;color:var(--blue)}.bong span{font-size:clamp(19px,2.6vw,24px);font-weight:700}.bong small{color:#5b606b;font-size:14px}
 .hdDoc{text-align:center;color:#5b606b;font-weight:600;margin:6px 0}
 .chuDoc{text-align:center;font-size:clamp(56px,11vw,104px);font-weight:800;line-height:1.15;margin:4px 0 10px}
 .chuDoc.dai{font-size:clamp(32px,6.4vw,60px)}
@@ -292,6 +306,133 @@ window.KHOA = [
  ]}
 ]}
 ];
+// Thêm bài 4–6 cho Sơ cấp, Trung cấp, Cao cấp: Đọc câu (micro), Hội thoại, Sắp xếp câu
+(function(){
+const D = (doc,phatAm,docThuc,nghia,ghiChu) => ({doc,phatAm,docThuc,nghia,ghiChu});
+const H = (a, dapAn, dung, giaiThich, boiCanh) => ({hoi:[['A',a[0],a[1]]], boiCanh, cau:'Bạn (B) đáp lại thế nào cho phù hợp?', dapAn, dung, giaiThich, doc:a[0], docSau:dapAn[dung]});
+const X = (vi, tu, giaiThich) => ({vi, tu, giaiThich, doc:tu.join(' ')});
+const them = [
+ // ---------- SƠ CẤP ----------
+ [
+  {ten:'Đọc cụm từ & câu ngắn', loai:'doc', cau:[
+   D('처음 뵙겠습니다','cheo-eum boep-get-sseum-ni-da','처음 뵙겓씀니다','Rất hân hạnh được gặp (lần đầu)'),
+   D('저는 학생이에요','jeo-neun hak-ssaeng-i-e-yo','저는 학쌩이에요','Tôi là học sinh'),
+   D('오늘 날씨가 좋아요','o-neul nal-ssi-ga jo-a-yo','오늘 날씨가 조아요','Hôm nay trời đẹp','ㅎ giữa hai nguyên âm bị câm: 좋아요 → [조아요].'),
+   D('커피 한 잔 주세요','keo-pi han jan ju-se-yo','','Cho tôi một ly cà phê'),
+   D('지금 몇 시예요?','ji-geum myeot si-ye-yo','지금 멷 씨예요','Bây giờ là mấy giờ?'),
+   D('주말에 뭐 해요?','ju-ma-re mwo hae-yo','주마레 뭐 해요','Cuối tuần bạn làm gì?'),
+   D('한국 음식을 좋아해요','han-guk eum-si-geul jo-a-hae-yo','한국 음시글 조아해요','Tôi thích món ăn Hàn Quốc'),
+   D('천천히 말해 주세요','cheon-cheon-hi mal-hae ju-se-yo','천천히 마래 주세요','Xin hãy nói chậm lại'),
+   D('다시 한번 말해 주세요','da-si han-beon mal-hae ju-se-yo','다시 한번 마래 주세요','Xin hãy nói lại một lần nữa'),
+   D('내일 또 만나요','nae-il tto man-na-yo','','Mai gặp lại nhé')
+  ]},
+  {ten:'Hội thoại hằng ngày', loai:'hoi', cau:[
+   H(['안녕하세요? 이름이 뭐예요?','Xin chào, bạn tên là gì?'],['제 이름은 흐엉이에요.','네, 맛있어요.','세 시예요.','괜찮아요.'],0,'"Tên tôi là Hương." — 제 이름은 (tên) 이에요/예요.'),
+   H(['어느 나라 사람이에요?','Bạn là người nước nào?'],['스물다섯 살이에요.','베트남 사람이에요.','커피를 좋아해요.','내일 가요.'],1,'"Tôi là người Việt Nam." — 어느 나라 = nước nào.'),
+   H(['이 사과 얼마예요?','Táo này bao nhiêu tiền?'],['저기 있어요.','아니요, 안 먹어요.','한 개에 천 원이에요.','월요일이에요.'],2,'"Một quả 1.000 won." — N에 = mỗi N (đơn vị tính).','Ở chợ'),
+   H(['화장실이 어디예요?','Nhà vệ sinh ở đâu?'],['열두 시예요.','사과가 맛있어요.','감사합니다.','저쪽으로 쭉 가세요.'],3,'"Đi thẳng về phía kia." — 쭉 = thẳng một mạch.'),
+   H(['지금 몇 시예요?','Bây giờ là mấy giờ?'],['오후 세 시예요.','세 개예요.','삼 층이에요.','세 명이에요.'],0,'"3 giờ chiều." — Giờ dùng số thuần Hàn: 세 시.'),
+   H(['주말에 뭐 했어요?','Cuối tuần bạn đã làm gì?'],['내일 영화를 볼 거예요.','친구하고 영화를 봤어요.','영화관이 커요.','네, 주말이에요.'],1,'"Tôi đã xem phim với bạn." — Câu hỏi quá khứ (했어요) thì trả lời quá khứ (봤어요).'),
+   H(['정말 감사합니다!','Thật sự cảm ơn bạn!'],['죄송합니다.','처음 뵙겠습니다.','아니에요. 별말씀을요.','잘 먹겠습니다.'],2,'"Không có gì đâu ạ." — Đáp lại lời cảm ơn: 아니에요 / 천만에요 / 별말씀을요.'),
+   H(['뭐 드릴까요?','Quý khách dùng gì ạ?'],['네, 드릴게요.','저는 학생이에요.','맛있게 드세요.','아메리카노 한 잔 주세요.'],3,'"Cho tôi một ly Americano." — Gọi món: (món) + (số lượng) 주세요.','Ở quán cà phê'),
+   H(['내일 같이 점심 먹을까요?','Mai cùng ăn trưa nhé?'],['좋아요. 몇 시에 만날까요?','점심을 먹었어요.','네, 점심이에요.','저는 베트남 사람이에요.'],0,'"Được đó. Mấy giờ mình gặp nhau?" — -(으)ㄹ까요? = rủ rê, đề nghị.'),
+   H(['죄송합니다. 늦었어요.','Xin lỗi, tôi đến muộn.'],['감사합니다.','괜찮아요. 앉으세요.','맛있어요.','처음 뵙겠습니다.'],1,'"Không sao, mời ngồi." — 앉으세요 = mời ngồi.')
+  ]},
+  {ten:'Sắp xếp thành câu', loai:'xep', cau:[
+   X('Tôi là người Việt Nam.',['저는','베트남','사람이에요.'],'Trật tự cơ bản: Chủ ngữ + (danh từ) + 이에요/예요.'),
+   X('Tôi uống cà phê.',['저는','커피를','마셔요.'],'Tiếng Hàn: Chủ ngữ – Tân ngữ – Động từ (động từ luôn đứng cuối).'),
+   X('Tôi đi đến trường.',['저는','학교에','가요.'],'Nơi đến + 에 đứng trước động từ 가다.'),
+   X('Tôi học ở thư viện.',['저는','도서관에서','공부해요.'],'Nơi hành động + 에서 đứng trước động từ.'),
+   X('Hôm qua tôi đã gặp bạn.',['어제','친구를','만났어요.'],'Từ chỉ thời gian thường đứng đầu câu.'),
+   X('Ngày mai tôi sẽ xem phim.',['내일','영화를','볼 거예요.'],'Tương lai: V + (으)ㄹ 거예요 ở cuối câu.'),
+   X('Quả táo này bao nhiêu tiền?',['이','사과는','얼마예요?'],'이 (này) đứng trước danh từ.'),
+   X('Nhà vệ sinh ở tầng 2.',['화장실은','2층에','있어요.'],'Vị trí: N은/는 + nơi 에 + 있어요.'),
+   X('Tôi không ăn được đồ cay.',['저는','매운','음식을','못 먹어요.'],'Tính từ bổ nghĩa (매운) đứng trước danh từ; 못 đứng ngay trước động từ.'),
+   X('Mùa hè ở Hà Nội rất nóng.',['하노이의','여름은','아주','더워요.'],'Trạng từ (아주) đứng trước tính từ.')
+  ]}
+ ],
+ // ---------- TRUNG CẤP ----------
+ [
+  {ten:'Đọc câu trung cấp', loai:'doc', cau:[
+   D('한국어를 배운 지 일 년이 됐어요','han-gu-geo-reul bae-un ji il-lyeo-ni dwae-sseo-yo','한구거를 배운 지 일려니 돼써요','Tôi học tiếng Hàn được một năm rồi','ㄹ + ㄴ → ㄹㄹ: 일 년 → [일련].'),
+   D('시간이 있으면 같이 영화 볼까요?','si-ga-ni i-sseu-myeon ga-chi yeong-hwa bol-kka-yo','시가니 이쓰면 가치 영화 볼까요','Nếu có thời gian, cùng đi xem phim nhé?','같이 đọc là [가치] (vòm hóa).'),
+   D('비가 올 것 같아요','bi-ga ol kkeot ga-ta-yo','비가 올 껃 가타요','Hình như trời sắp mưa'),
+   D('길이 막혀서 늦었어요','gi-ri ma-kyeo-seo neu-jeo-sseo-yo','기리 마켜서 느저써요','Vì tắc đường nên tôi đến muộn','ㄱ + ㅎ → ㅋ: 막혀서 → [마켜서].'),
+   D('이 옷을 입어 봐도 돼요?','i o-seul i-beo bwa-do dwae-yo','이 오슬 이버 봐도 돼요','Tôi mặc thử áo này được không?'),
+   D('감기에 걸려서 병원에 갔어요','gam-gi-e geol-lyeo-seo byeong-wo-ne ga-sseo-yo','감기에 걸려서 병워네 가써요','Bị cảm nên tôi đã đi bệnh viện'),
+   D('한국에 가 본 적이 있어요','han-gu-ge ga bon jeo-gi i-sseo-yo','한구게 가 본 저기 이써요','Tôi đã từng đến Hàn Quốc'),
+   D('열심히 공부하기로 했어요','yeol-ssim-hi gong-bu-ha-gi-ro hae-sseo-yo','열씸히 공부하기로 해써요','Tôi đã quyết định học chăm chỉ'),
+   D('음악을 들으면서 운동해요','eu-ma-geul deu-reu-myeon-seo un-dong-hae-yo','으마글 드르면서 운동해요','Tôi vừa nghe nhạc vừa tập thể dục'),
+   D('도와주셔서 정말 감사합니다','do-wa-ju-syeo-seo jeong-mal gam-sa-ham-ni-da','도와주셔서 정말 감사함니다','Thật sự cảm ơn vì đã giúp đỡ tôi')
+  ]},
+  {ten:'Hội thoại trung cấp', loai:'hoi', cau:[
+   H(['요즘 왜 이렇게 바빠요?','Dạo này sao bận thế?'],['바쁘면 좋겠어요.','다음 주에 시험이 있어서 공부하느라고 바빠요.','저는 학교에 가요.','어제 바빴을 거예요.'],1,'"Tuần sau có thi nên tôi bận học." — V-느라고: vì mải làm gì nên….'),
+   H(['길이 많이 막히네요.','Đường tắc quá nhỉ.'],['네, 길이 넓어요.','차가 비싸요.','그럼 지하철을 타는 게 어때요?','막히면 좋아요.'],2,'"Vậy đi tàu điện ngầm thì sao?" — V-는 게 어때요? = làm… thì thế nào (gợi ý).'),
+   H(['이 옷을 입어 봐도 돼요?','Tôi mặc thử áo này được không?'],['네, 다 먹었어요.','이 옷은 제 거예요.','아니요, 입었어요.','네, 탈의실은 저쪽에 있어요.'],3,'"Vâng, phòng thử đồ ở đằng kia." — 탈의실 = phòng thử đồ.','Ở cửa hàng quần áo'),
+   H(['머리가 아프고 열이 나요.','Tôi đau đầu và bị sốt.'],['감기인 것 같아요. 병원에 가 보세요.','축하해요!','맛있게 드세요.','운동을 더 많이 하세요.'],0,'"Hình như bị cảm rồi. Bạn đi khám thử xem." — N인 것 같다 = hình như là N.'),
+   H(['한국 생활은 어때요?','Cuộc sống ở Hàn thế nào?'],['한국에 가 본 적이 없어요.','처음에는 힘들었는데 지금은 많이 익숙해졌어요.','생활비를 주세요.','다음에 가세요.'],1,'"Lúc đầu vất vả nhưng giờ đã quen nhiều rồi." — 익숙해지다 = trở nên quen.'),
+   H(['주말에 시간 있으면 등산 갈래요?','Cuối tuần rảnh thì đi leo núi không?'],['등산을 갔어요.','산이 높아요.','미안해요. 주말에 약속이 있어서 못 가요.','시간이 몇 시예요?'],2,'"Xin lỗi, cuối tuần tôi có hẹn nên không đi được." — Cách từ chối lịch sự.'),
+   H(['회의가 몇 시에 시작해요?','Cuộc họp bắt đầu lúc mấy giờ?'],['회의실이 넓어요.','어제 끝났어요.','회의를 좋아해요.','두 시에 시작하니까 늦지 마세요.'],3,'"Bắt đầu lúc 2 giờ nên đừng đến muộn nhé." — -(으)니까 + mệnh lệnh/khuyên.'),
+   H(['이 근처에 맛있는 식당 좀 추천해 주시겠어요?','Giới thiệu giúp tôi quán ngon gần đây được không?'],['저 앞에 있는 비빔밥 집이 유명해요.','네, 배불러요.','식당에서 일해요.','추천서를 썼어요.'],0,'"Quán bibimbap phía trước kia nổi tiếng lắm." — 추천하다 = giới thiệu, gợi ý.'),
+   H(['생일 축하해요! 이거 선물이에요.','Chúc mừng sinh nhật! Quà của bạn đây.'],['죄송해요, 생일이에요.','고마워요. 뭘 이런 걸 다…','축하해 주세요.','선물을 샀어요?'],1,'"Cảm ơn nhé. Bày vẽ làm gì…" — Câu đáp khiêm tốn rất tự nhiên khi nhận quà.'),
+   H(['여보세요, 김 과장님 좀 바꿔 주시겠어요?','A lô, cho tôi gặp trưởng phòng Kim được không?'],['네, 제가 과장님이에요?','전화번호가 뭐예요?','지금 자리에 안 계신데 메모 남겨 드릴까요?','과장님이 바뀌었어요.'],2,'"Anh ấy hiện không có ở chỗ, tôi ghi lời nhắn giúp nhé?" — 계시다 = kính ngữ của 있다.','Nghe điện thoại ở công ty')
+  ]},
+  {ten:'Sắp xếp câu trung cấp', loai:'xep', cau:[
+   X('Trời mưa nên hãy mang ô theo.',['비가','오니까','우산을','가져가세요.'],'Mệnh đề lý do (-(으)니까) đứng trước, lời khuyên đứng sau.'),
+   X('Tôi học tiếng Hàn được 1 năm rồi.',['한국어를','배운 지','1년이','됐어요.'],'V-(으)ㄴ 지 + thời gian + 되다.'),
+   X('Bạn đã từng đến Hàn Quốc chưa?',['한국에','가 본','적이','있어요?'],'V-아/어 본 적이 있다: đã từng.'),
+   X('Hình như ngày mai trời mưa.',['내일','비가','올 것','같아요.'],'Phỏng đoán: V-(으)ㄹ 것 같다 ở cuối câu.'),
+   X('Tôi vừa nghe nhạc vừa học.',['음악을','들으면서','공부해요.'],'-(으)면서 nối hai hành động đồng thời.'),
+   X('Vì ngủ quên nên tôi đi làm muộn.',['늦잠을','자는 바람에','지각했어요.'],'-는 바람에: nguyên nhân bất ngờ → kết quả xấu.'),
+   X('Dù học chăm chỉ nhưng vẫn trượt.',['열심히','공부했는데도','시험에','떨어졌어요.'],'-(으)ㄴ/는데도: mặc dù… vẫn.'),
+   X('Cho tôi mượn cuốn sách này được không?',['이 책','좀','빌려','주시겠어요?'],'좀 làm câu nhờ vả mềm mại hơn.'),
+   X('Tôi đã quyết định đi đảo Jeju.',['제주도에','가기로','했어요.'],'V-기로 하다: quyết định làm gì.'),
+   X('Vừa về đến nhà thì trời đổ mưa.',['집에','도착하자마자','비가','왔어요.'],'V-자마자: ngay khi vừa.')
+  ]}
+ ],
+ // ---------- CAO CẤP ----------
+ [
+  {ten:'Đọc câu cao cấp', loai:'doc', cau:[
+   D('환경 보호는 우리 모두의 책임입니다','hwan-gyeong bo-ho-neun u-ri mo-du-e chae-gi-mim-ni-da','환경 보호는 우리 모두에 채기밈니다','Bảo vệ môi trường là trách nhiệm của tất cả chúng ta','Tiểu từ sở hữu 의 thường đọc là [에].'),
+   D('저출산 문제가 점점 심각해지고 있습니다','jeo-chul-san mun-je-ga jeom-jeom sim-ga-kae-ji-go it-sseum-ni-da','저출산 문제가 점점 심가캐지고 읻씀니다','Vấn đề tỉ lệ sinh thấp ngày càng nghiêm trọng'),
+   D('경제가 발전함에 따라 생활 수준이 높아졌다','gyeong-je-ga bal-jjeon-ha-me tta-ra saeng-hwal su-ju-ni no-pa-jyeot-tta','경제가 발쩐하메 따라 생활 수주니 노파젿따','Cùng với phát triển kinh tế, mức sống đã nâng cao'),
+   D('그 소식을 듣고 깜짝 놀랐습니다','geu so-si-geul deut-kko kkam-jjak nol-lat-sseum-ni-da','그 소시글 듣꼬 깜짝 놀랃씀니다','Nghe tin đó tôi đã rất ngạc nhiên'),
+   D('바쁘신데도 시간을 내 주셔서 감사합니다','ba-ppeu-sin-de-do si-ga-neul nae ju-syeo-seo gam-sa-ham-ni-da','바쁘신데도 시가늘 내 주셔서 감사함니다','Cảm ơn vì dù bận vẫn dành thời gian cho tôi'),
+   D('꾸준히 노력하면 꿈을 이룰 수 있다','kku-jun-hi no-ryeo-ka-myeon kku-meul i-rul ssu it-tta','꾸준히 노려카면 꾸믈 이룰 쑤 읻따','Nếu nỗ lực bền bỉ thì có thể thực hiện ước mơ'),
+   D('이 문제에 대해 어떻게 생각하십니까?','i mun-je-e dae-hae eo-tteo-ke saeng-ga-ka-sim-ni-kka','이 문제에 대해 어떠케 생가카심니까','Anh/chị nghĩ thế nào về vấn đề này?'),
+   D('고생 끝에 낙이 온다','go-saeng kkeu-te na-gi on-da','고생 끄테 나기 온다','Khổ tận cam lai'),
+   D('말 한마디로 천 냥 빚을 갚는다','mal han-ma-di-ro cheon nyang bi-jeul gam-neun-da','말 한마디로 천 냥 비즐 감는다','Một lời nói khéo trả được món nợ nghìn lạng'),
+   D('발 없는 말이 천 리 간다','bal eom-neun ma-ri cheol li gan-da','발 엄는 마리 철 리 간다','Lời nói không chân đi nghìn dặm','ㄴ + ㄹ → ㄹㄹ: 천 리 → [철리].')
+  ]},
+  {ten:'Hội thoại công sở & xã hội', loai:'hoi', cau:[
+   H(['이번 프로젝트 마감을 일주일 연장해 줄 수 있을까요?','Có thể gia hạn deadline dự án thêm 1 tuần không?'],['마감이 뭐예요?','사정은 이해하지만, 일정상 사흘 정도만 가능할 것 같습니다.','프로젝트를 좋아합니다.','일주일 전에 끝났어요.'],1,'"Tôi hiểu hoàn cảnh, nhưng do lịch trình chỉ có thể khoảng 3 ngày." — N상 = về mặt N; 사흘 = 3 ngày.'),
+   H(['요즘 저출산 문제에 대해 어떻게 생각하세요?','Bạn nghĩ sao về vấn đề tỉ lệ sinh thấp?'],['아이들이 귀여워요.','저는 아이가 없어요.','양육 부담을 줄일 수 있는 정책이 더 필요하다고 봅니다.','출산은 병원에서 해요.'],2,'"Tôi cho rằng cần thêm chính sách giảm gánh nặng nuôi con." — -다고 보다 = cho rằng (nêu quan điểm).'),
+   H(['제가 실수로 보고서 파일을 삭제해 버렸어요.','Tôi lỡ tay xóa mất file báo cáo rồi.'],['잘했어요.','다시는 일하지 마세요.','보고서가 길어요.','너무 걱정하지 마세요. 백업 파일이 있는지 같이 확인해 봅시다.'],3,'"Đừng lo quá. Cùng kiểm tra xem có file sao lưu không." — V-아/어 버리다 = lỡ làm mất.'),
+   H(['갑자기 부탁드려서 죄송합니다.','Xin lỗi vì nhờ vả đột ngột.'],['아닙니다. 제가 도울 수 있는 일이라면 기꺼이 하겠습니다.','네, 정말 죄송하네요.','부탁은 싫습니다.','갑자기 왔어요.'],0,'"Không sao ạ. Nếu là việc tôi giúp được thì tôi sẵn lòng." — 기꺼이 = vui lòng, sẵn lòng.'),
+   H(['그분은 늘 말만 앞서고 행동은 안 해요.','Người đó lúc nào cũng nói nhiều mà chẳng làm.'],['티끌 모아 태산이네요.','빈 수레가 요란하다더니 딱 그 말이네요.','식은 죽 먹기네요.','그림의 떡이네요.'],1,'"Đúng là thùng rỗng kêu to." — 빈 수레가 요란하다 = xe rỗng kêu to.'),
+   H(['이번 승진 축하드립니다.','Chúc mừng anh/chị được thăng chức.'],['승진 탓입니다.','네, 당연하죠.','감사합니다. 다 팀원들 덕분입니다.','축하합니다.'],2,'"Cảm ơn. Tất cả là nhờ các thành viên trong nhóm." — Đáp khiêm tốn, ghi công cho người khác.'),
+   H(['회의 결과를 정리해서 보내 드릴까요?','Tôi tổng hợp kết quả cuộc họp rồi gửi nhé?'],['회의는 재미없어요.','결과가 나빠요.','안 보내도 돼요, 저는 안 읽어요.','네, 번거로우시겠지만 오늘 중으로 부탁드립니다.'],3,'"Vâng, phiền anh/chị nhưng nhờ gửi trong hôm nay." — 번거롭다 = phiền phức; 오늘 중으로 = trong hôm nay.'),
+   H(['고객이 제품 불량에 대해 강하게 항의하고 있습니다.','Khách hàng đang phản đối gay gắt về lỗi sản phẩm.'],['우선 진심으로 사과드리고, 교환이나 환불 방법을 안내해 드리세요.','고객을 무시하세요.','제품이 예쁘네요.','항의는 좋은 거예요.'],0,'"Trước tiên hãy thành thật xin lỗi, rồi hướng dẫn cách đổi hoặc hoàn tiền." — 안내하다 = hướng dẫn.'),
+   H(['재택근무에 대해 찬성하세요, 반대하세요?','Bạn ủng hộ hay phản đối làm việc tại nhà?'],['집이 좋아요.','장점도 있지만 소통이 어려워질 수 있어서 출근과 병행하는 것이 좋다고 생각합니다.','재택근무를 했어요.','회사가 멀어요.'],1,'"Có ưu điểm nhưng có thể khó giao tiếp, nên tôi nghĩ kết hợp với đi làm là tốt." — 병행하다 = kết hợp song song.'),
+   H(['오랜만에 고향에 가니까 어땠어요?','Lâu rồi mới về quê, thấy thế nào?'],['고향은 하노이예요.','다음에 갈 거예요.','많이 변해서 그런지 낯설기도 하고 반갑기도 했어요.','기차로 갔어요.'],2,'"Có lẽ vì thay đổi nhiều nên vừa thấy lạ lẫm vừa thấy mừng." — -아/어서 그런지 = có lẽ vì; -기도 하고 -기도 하다 = vừa… vừa.')
+  ]},
+  {ten:'Sắp xếp câu cao cấp', loai:'xep', cau:[
+   X('Nhân tiện đi chợ, tôi mua ít hoa quả.',['시장에','간 김에','과일을','좀','샀어요.'],'-(으)ㄴ 김에: nhân tiện.'),
+   X('Nhờ thầy giáo mà tôi đã đỗ kỳ thi.',['선생님','덕분에','시험에','합격했어요.'],'N 덕분에: nhờ có N.'),
+   X('Đường trơn nên tôi suýt ngã.',['길이','미끄러워서','넘어질','뻔했어요.'],'-(으)ㄹ 뻔하다: suýt nữa.'),
+   X('Không biết thì đừng giả vờ biết.',['모르면서','아는','척하지','마세요.'],'-는 척하다: giả vờ; -지 마세요: đừng.'),
+   X('Theo tin tức, ngày mai trời sẽ mưa.',['뉴스에','따르면','내일','비가','온다고 한다.'],'N에 따르면 … -다고 한다: theo… nghe nói là….'),
+   X('Quán này không những rẻ mà còn ngon.',['이 식당은','쌀 뿐만','아니라','맛도','있다.'],'-(으)ㄹ 뿐만 아니라: không những… mà còn.'),
+   X('Mặc dù trời mưa, trận đấu vẫn diễn ra.',['비가','옴에도','불구하고','경기가','진행되었다.'],'-(으)ㅁ에도 불구하고: mặc dù (văn viết).'),
+   X('Chỉ cần nỗ lực bền bỉ thì ai cũng thành công.',['꾸준히','노력하기만','하면','누구나','성공할 수 있다.'],'-기만 하면: chỉ cần… thì.'),
+   X('Căng thẳng quá nên đã làm hỏng bài thuyết trình.',['너무','긴장한','나머지','발표를','망쳤다.'],'-(으)ㄴ 나머지: vì quá… đến mức.'),
+   X('Bảo vệ môi trường là trách nhiệm của tất cả chúng ta.',['환경 보호는','우리 모두의','책임입니다.'],'Câu định nghĩa: A은/는 B입니다.')
+  ]}
+ ]
+];
+them.forEach((ds, i) => window.KHOA[i].bai.push(...ds));
+})();
+
 window.KHOA.push(
 {cap:'Phỏng vấn', ko:'면접', mota:'Phỏng vấn xin việc công ty Hàn · chọn câu trả lời hay nhất', bai:[
  {ten:'Giới thiệu bản thân & kinh nghiệm', cau:[
@@ -392,11 +533,12 @@ function napBai(c, b){
   capChon = c; baiChon = b;
   const loai = KHOA[c].bai[b].loai;
   BO = KHOA[c].bai[b].cau.map(q => {
-    if (loai==='doc') return {...q, loai:'doc', dung:1};           // xáo thứ tự đáp án mỗi lần làm
+    if (loai==='doc') return {...q, loai:'doc', dung:1};
+    if (loai==='xep'){ let tr; do { tr = q.tu.map((_,i)=>i).sort(()=>Math.random()-.5); } while (q.tu.length>1 && tr.every((v,i)=>v===i)); return {...q, loai:'xep', dung:1, tron:tr}; }           // xáo thứ tự đáp án mỗi lần làm
     const idx = q.dapAn.map((_, i) => i).sort(() => Math.random() - .5);
     return {...q, dapAn: idx.map(i => q.dapAn[i]), dung: idx.indexOf(q.dung)};
   });
-  for (const o of [mo,pct,nghe]) for (const k in o) delete o[k];
+  for (const o of [mo,pct,nghe,xepChon]) for (const k in o) delete o[k];
   N = BO.length; hienTai = 0; traLoi = new Array(N).fill(null);
   $('nTong').textContent = N; capNhatDiem();
   luu.set('cap', c);
@@ -470,6 +612,32 @@ function batMic(){
   try{ rec.start(); if(nut){ nut.classList.add('dangnghe'); nut.textContent='● Đang nghe… chị đọc đi'; } if(msg) msg.textContent=''; }
   catch(e){ rec = null; if(msg) msg.textContent='Không mở được micro, chị thử lại nhé.'; }
 }
+const xepChon = {};
+function veXep(q, t){
+  const sel = xepChon[hienTai] || (xepChon[hienTai] = []);
+  const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
+  const xong = t!==null;
+  giua.innerHTML = `<div class="the">
+    <div class="so"><span>Câu ${hienTai+1}/${N}</span><button class="loa" data-tay-bam id="btnLoa">🔊 Nghe câu</button></div>
+    <p class="hdDoc">Sắp xếp các từ thành câu có nghĩa:</p>
+    <div class="cau nho">${esc(q.vi)}</div>
+    <div class="dong ${xong?(t===1?'ok':'bad'):''}">${sel.length?sel.map((k,j)=>`<button class="the-tu chon ko" data-tay-bam data-bo="${j}" ${xong?'disabled':''}>${esc(q.tu[k])}</button>`).join(''):'<span class="goiy">Chạm vào các từ bên dưới theo đúng thứ tự…</span>'}</div>
+    ${xong?'':`<div class="kho">${q.tron.map(k=>sel.includes(k)?`<span class="the-tu an"></span>`:`<button class="the-tu ko" data-tay-bam data-lay="${k}" ${xong?'disabled':''}>${esc(q.tu[k])}</button>`).join('')}</div>`}
+    ${xong?`<div class="giai ${t===1?'ok':'bad'}"><b>${t===1?'Chính xác! 정답!':'Chưa đúng. Câu đúng là:'}</b><span class="ko" style="font-size:20px;font-weight:700">${esc(q.tu.join(' '))}</span><br>${esc(q.giaiThich||'')} <br><small style="opacity:.7">${goiY} để ${hienTai<N-1?'sang câu sau':'xem kết quả'}.</small></div>`:
+      (sel.length?`<button class="link xem" data-tay-bam id="btnXoa">↺ Xếp lại từ đầu</button>`:'')}
+  </div>`;
+  $('btnLoa').onclick = () => doc(q.tu.join(' '));
+  if (xong) return;
+  giua.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => {
+    sel.push(+b.dataset.lay);
+    if (sel.length === q.tu.length){
+      const dung = sel.map(k=>q.tu[k]).join(' ') === q.tu.join(' ');
+      traLoi[hienTai] = dung ? 1 : 0; capNhatDiem(); ve(); doc(q.tu.join(' '));
+    } else ve();
+  });
+  giua.querySelectorAll('[data-bo]').forEach(b => b.onclick = () => { sel.splice(+b.dataset.bo, 1); ve(); });
+  const x = $('btnXoa'); if (x) x.onclick = () => { sel.length = 0; ve(); };
+}
 function veDoc(q, t){
   const daMo = mo[hienTai] || t!==null;
   const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
@@ -528,7 +696,7 @@ function ve(){
       <div class="tabs">${KHOA.map((x,i)=>`<button data-tay-bam data-cap="${i}" class="${i===capChon?'chon':''}"><b>${esc(x.cap)}</b><span class="ko">${esc(x.ko)}</span></button>`).join('')}</div>
       <p class="mota">${esc(k.mota)} · ${CHAM?'chạm vào một bài để bắt đầu':'chỉ ngón trỏ vào một bài để bắt đầu'}</p>
       <div class="dsbai">${k.bai.map((b,i)=>{const dc=diemCao(capChon,i);
-        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} ${b.loai==='doc'?'từ/câu · luyện đọc':'câu'}${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
+        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} ${({doc:'câu · đọc to 🎤',hoi:'câu · hội thoại',xep:'câu · sắp xếp câu'})[b.loai]||'câu'}${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
       ${CHAM||camOn?'':'<p class="mota">Muốn dùng cử chỉ tay thì bấm <b>Bật camera</b> ở dưới.</p>'}
     </div>`;
     giua.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { capChon = +b.dataset.cap; luu.set('cap',capChon); ve(); });
@@ -558,11 +726,13 @@ function ve(){
   // hoc
   const q = BO[hienTai], t = traLoi[hienTai];
   if (q.loai==='doc') return veDoc(q, t);
+  if (q.loai==='xep') return veXep(q, t);
   const daTL = t!==null;
   const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
   giua.innerHTML = `<div class="the">
     <div class="so"><span>Câu ${hienTai+1}/${N}</span><button class="loa" data-tay-bam id="btnLoa">🔊 Nghe</button></div>
-    <div class="cau ko">${esc(q.cau)}</div>
+    ${q.hoi?`<div class="hoi">${q.boiCanh?`<div class="boicanh">📍 ${esc(q.boiCanh)}</div>`:''}${q.hoi.map(([ai,ko,vi])=>`<div class="bong a"><b>${ai}</b><span class="ko">${esc(ko)}</span><small>${esc(vi)}</small></div>`).join('')}</div>`:''}
+    <div class="cau ko ${q.hoi?'nho':''}">${esc(q.cau)}</div>
     <div class="dapan">${q.dapAn.map((a,i)=>{
       let c=''; if(daTL){ if(i===q.dung)c='dung'; else if(i===t)c='sai'; }
       return `<button data-tay-bam data-i="${i}" class="${c} ${coHangul(a)?'ko':''} ${a.length>30?'dai':''}" ${daTL?'disabled':''}><span class="k">${'ABCD'[i]}</span><span>${esc(a)}</span></button>`;
