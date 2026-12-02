@@ -79,6 +79,11 @@ main.an-hd .huongdan{display:none}
 .bong{max-width:88%;padding:10px 14px;border-radius:18px;background:#eef2fb;display:grid;gap:2px}
 .bong.a{border-top-left-radius:4px}
 .bong b{font-size:13px;color:var(--blue)}.bong span{font-size:clamp(19px,2.6vw,24px);font-weight:700}.bong small{color:#5b606b;font-size:14px}
+.qa{display:grid;gap:8px}
+.qa-nhan{font-size:14px;font-weight:700;color:#5b606b;margin-top:4px}.qa-nhan.b{text-align:right}
+.bong.b{justify-self:end;background:#e3f7ec;border-top-right-radius:4px;border-top-left-radius:18px}
+.bong .nho2{justify-self:start;min-height:36px;padding:4px 12px;font-size:14px;margin-top:6px;background:rgba(255,255,255,.7);color:var(--blue);border-radius:10px}
+.bong.b .nho2{justify-self:end}
 .hdDoc{text-align:center;color:#5b606b;font-weight:600;margin:6px 0}
 .chuDoc{text-align:center;font-size:clamp(56px,11vw,104px);font-weight:800;line-height:1.15;margin:4px 0 10px}
 .chuDoc.dai{font-size:clamp(32px,6.4vw,60px)}
@@ -472,6 +477,15 @@ window.KHOA.push(
   {cau:'"궁금한 것이 있으면 질문하세요."\n(Nếu có thắc mắc thì hãy hỏi.)',dapAn:['휴가는 며칠이에요? 월급은 언제 올라요?','네, 입사하면 어떤 업무를 먼저 배우게 되는지 궁금합니다.','점심은 공짜예요?','언제 퇴근해요?'],dung:1,giaiThich:'"Vâng, tôi muốn biết nếu vào công ty thì tôi sẽ học công việc gì trước." — Mẹo: hỏi về công việc, tránh hỏi ngay về lương, nghỉ phép.',doc:'궁금한 것이 있으면 질문하세요.',docSau:'네, 입사하면 어떤 업무를 먼저 배우게 되는지 궁금합니다.'}
  ]}
 ]});
+
+// Phỏng vấn: chuyển sang dạng học thuộc câu hỏi – câu trả lời
+(function(){ const k = window.KHOA.find(x=>x.cap==='Phỏng vấn'); if(!k) return;
+  k.mota = 'Câu hỏi phỏng vấn thường gặp & câu trả lời mẫu đầy đủ để học thuộc';
+  k.bai.forEach(b => { b.loai='qa'; b.cau = b.cau.map(q => {
+    const [hoi, hoiVi] = q.cau.split('\n'); const g = q.giaiThich; const m = g.match(/^"(.*?)"\s*—?\s*(.*)$/s);
+    return {loai:'qa', hoi:hoi.replace(/^"|"$/g,''), hoiVi:hoiVi.replace(/^\(|\)$/g,''), tl:q.dapAn[q.dung], tlVi: m?m[1]:g, meo: m?m[2]:'', doc:hoi.replace(/^"|"$/g,'')};
+  }); });
+})();
 window.KHOA.push(
 {cap:'Luyện đọc', ko:'읽기', mota:'Đọc to chữ Hangul, app nghe và chấm % đọc đúng', bai:[
  {ten:'Đọc từ đơn giản (không patchim)', loai:'doc', cau:[
@@ -534,6 +548,7 @@ function napBai(c, b){
   const loai = KHOA[c].bai[b].loai;
   BO = KHOA[c].bai[b].cau.map(q => {
     if (loai==='doc') return {...q, loai:'doc', dung:1};
+    if (loai==='qa') return {...q, dung:1};
     if (loai==='xep'){ let tr; do { tr = q.tu.map((_,i)=>i).sort(()=>Math.random()-.5); } while (q.tu.length>1 && tr.every((v,i)=>v===i)); return {...q, loai:'xep', dung:1, tron:tr}; }           // xáo thứ tự đáp án mỗi lần làm
     const idx = q.dapAn.map((_, i) => i).sort(() => Math.random() - .5);
     return {...q, dapAn: idx.map(i => q.dapAn[i]), dung: idx.indexOf(q.dung)};
@@ -575,7 +590,7 @@ let demT = null; const mo = {}, pct = {}, nghe = {};
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const coMic = !!SR && !CHAM;
 let rec = null;
-function docCau(){ const q = BO[hienTai]; if (q && q.loai!=='doc') doc(q.doc); }
+function docCau(){ const q = BO[hienTai]; if (!q) return; if (q.loai==='qa') return doc2(q.hoi, q.tl); if (q.loai!=='doc') doc(q.doc); }
 function moDoc(){ clearInterval(demT); mo[hienTai] = true; ve(); doc(BO[hienTai].doc); }
 // tách chữ Hàn thành phụ âm đầu / nguyên âm / patchim để chấm điểm từng phần
 function tachJamo(s){
@@ -638,6 +653,32 @@ function veXep(q, t){
   giua.querySelectorAll('[data-bo]').forEach(b => b.onclick = () => { sel.splice(+b.dataset.bo, 1); ve(); });
   const x = $('btnXoa'); if (x) x.onclick = () => { sel.length = 0; ve(); };
 }
+function doc2(a, b){
+  if(!('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel();
+    for (const t of [a,b]){ if(!t) continue; const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(giongKo) u.voice=giongKo; u.rate=.85; speechSynthesis.speak(u); }
+  }catch(e){}
+}
+function veQA(q){
+  if (traLoi[hienTai]===null){ traLoi[hienTai]=1; capNhatDiem(); }
+  const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
+  giua.innerHTML = `<div class="the">
+    <div class="so"><span>Câu ${hienTai+1}/${N}</span><button class="loa" data-tay-bam id="btnCa">🔊 Nghe cả hỏi & đáp</button></div>
+    <div class="qa">
+      <div class="qa-nhan">👔 Nhà tuyển dụng hỏi</div>
+      <div class="bong a"><span class="ko">${esc(q.hoi)}</span><small>${esc(q.hoiVi)}</small>
+        <button class="loa nho2" data-tay-bam id="btnHoi">🔊 Nghe câu hỏi</button></div>
+      <div class="qa-nhan b">🙋 Câu trả lời mẫu</div>
+      <div class="bong b"><span class="ko">${esc(q.tl)}</span><small>${esc(q.tlVi)}</small>
+        <button class="loa nho2" data-tay-bam id="btnTl">🔊 Nghe câu trả lời</button></div>
+      ${q.meo?`<div class="gc">💡 ${esc(q.meo)}</div>`:''}
+    </div>
+    <p class="hdDoc">${goiY} để ${hienTai<N-1?'sang câu hỏi tiếp':'kết thúc bài'}.</p>
+  </div>`;
+  $('btnCa').onclick = () => doc2(q.hoi, q.tl);
+  $('btnHoi').onclick = () => doc(q.hoi);
+  $('btnTl').onclick = () => doc(q.tl);
+}
 function veDoc(q, t){
   const daMo = mo[hienTai] || t!==null;
   const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
@@ -696,7 +737,7 @@ function ve(){
       <div class="tabs">${KHOA.map((x,i)=>`<button data-tay-bam data-cap="${i}" class="${i===capChon?'chon':''}"><b>${esc(x.cap)}</b><span class="ko">${esc(x.ko)}</span></button>`).join('')}</div>
       <p class="mota">${esc(k.mota)} · ${CHAM?'chạm vào một bài để bắt đầu':'chỉ ngón trỏ vào một bài để bắt đầu'}</p>
       <div class="dsbai">${k.bai.map((b,i)=>{const dc=diemCao(capChon,i);
-        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} ${({doc:'câu · đọc to 🎤',hoi:'câu · hội thoại',xep:'câu · sắp xếp câu'})[b.loai]||'câu'}${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
+        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} ${({doc:'câu · đọc to 🎤',hoi:'câu · hội thoại',qa:'câu hỏi & trả lời mẫu',xep:'câu · sắp xếp câu'})[b.loai]||'câu'}${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
       ${CHAM||camOn?'':'<p class="mota">Muốn dùng cử chỉ tay thì bấm <b>Bật camera</b> ở dưới.</p>'}
     </div>`;
     giua.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { capChon = +b.dataset.cap; luu.set('cap',capChon); ve(); });
@@ -713,8 +754,9 @@ function ve(){
     const {d}=capNhatDiem();
     const nx = d===N?'Tuyệt đối! 최고예요!':d>=N*.8?'Giỏi lắm! 잘했어요!':d>=N*.5?'Khá rồi, cố thêm chút nữa! 화이팅!':'Làm lại để nhớ bài hơn nhé! 화이팅!';
     const ke = baiKe(capChon, baiChon);
-    giua.innerHTML = `<div class="manhinh"><p class="sb">${esc(nhanBai())} — ${esc(KHOA[capChon].bai[baiChon].ten)}</p><h2>Hoàn thành!</h2><div class="lon">${d}/${N}</div>
-      <p class="ko">${esc(nx)}</p>
+    const laQA = KHOA[capChon].bai[baiChon].loai==='qa';
+    giua.innerHTML = `<div class="manhinh"><p class="sb">${esc(nhanBai())} — ${esc(KHOA[capChon].bai[baiChon].ten)}</p><h2>Hoàn thành!</h2>${laQA?`<p>Chị đã học xong ${N} câu hỏi phỏng vấn. Học lại vài lần để thuộc lòng nhé! 화이팅!</p>`:`<div class="lon">${d}/${N}</div>
+      <p class="ko">${esc(nx)}</p>`}
       <div class="hang">${ke?`<button class="do" data-tay-bam id="btnKe">Bài tiếp theo: ${esc(KHOA[ke[0]].cap)} · Bài ${ke[1]+1}</button>`:''}
       <button data-tay-bam id="btnLai">Làm lại bài này</button><button data-tay-bam id="btnDS">Danh sách bài</button></div>
       ${CHAM?'':'<p style="margin-top:12px;font-size:15px;opacity:.75">Hoặc xòe 5 ngón giữ 2 giây để sang bài tiếp theo</p>'}</div>`;
@@ -725,6 +767,7 @@ function ve(){
   }
   // hoc
   const q = BO[hienTai], t = traLoi[hienTai];
+  if (q.loai==='qa') return veQA(q);
   if (q.loai==='doc') return veDoc(q, t);
   if (q.loai==='xep') return veXep(q, t);
   const daTL = t!==null;
