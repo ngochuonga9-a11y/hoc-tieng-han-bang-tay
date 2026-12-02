@@ -575,11 +575,20 @@ datHD(luu.get('anHD','0')==='1');
 
 // ---- đọc tiếng Hàn ----
 let giongKo = null;
-function chonGiong(){const v=speechSynthesis.getVoices();giongKo=v.find(x=>/ko[-_]KR/i.test(x.lang))||v.find(x=>/^ko/i.test(x.lang))||null}
+function chonGiong(){const v=speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang));
+  const diem=x=>(/premium|cao cấp/i.test(x.name)?6:0)+(/enhanced|nâng cao/i.test(x.name)?4:0)+(/yuna|google|sora|heami|sun-hi|injoon/i.test(x.name)?2:0)+(x.localService?0:1);
+  giongKo=v.sort((a,b)=>diem(b)-diem(a))[0]||null}
 if ('speechSynthesis' in window){chonGiong();speechSynthesis.onvoiceschanged=chonGiong}
+function noi(t){
+  if(!t) return;
+  // ngắt câu theo dấu câu để có chỗ nghỉ; câu hỏi lên giọng
+  const doan = t.replace(/\.\.\./g,',').split(/(?<=[.?!,…])\s*/).map(s=>s.trim()).filter(Boolean);
+  for (const s of doan){ const u=new SpeechSynthesisUtterance(s); u.lang='ko-KR'; if(giongKo)u.voice=giongKo;
+    u.rate=.88; u.pitch=/\?$/.test(s)?1.15:/!$/.test(s)?1.08:1; speechSynthesis.speak(u); }
+}
 function doc(t){
   if(!t||!('speechSynthesis' in window))return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\.\.\./g,', '));u.lang='ko-KR';if(giongKo)u.voice=giongKo;u.rate=.85;speechSynthesis.speak(u)}catch(e){}
+  try{speechSynthesis.cancel();noi(t)}catch(e){}
 }
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -656,7 +665,7 @@ function veXep(q, t){
 function doc2(a, b){
   if(!('speechSynthesis' in window)) return;
   try{ speechSynthesis.cancel();
-    for (const t of [a,b]){ if(!t) continue; const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(giongKo) u.voice=giongKo; u.rate=.85; speechSynthesis.speak(u); }
+    noi(a); noi(b);
   }catch(e){}
 }
 function veQA(q){
