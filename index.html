@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học tiếng Hàn bằng tay</title>
+<meta name="description" content="Học tiếng Hàn sơ cấp, trung cấp, cao cấp — làm tiếng Hàn bằng cử chỉ tay trước camera, không cần chạm màn hình.">
+<meta property="og:title" content="Học tiếng Hàn bằng cử chỉ tay">
+<meta property="og:description" content="Học tiếng Hàn sơ cấp, trung cấp, cao cấp — làm tiếng Hàn bằng cử chỉ tay trước camera, không cần chạm màn hình.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+KR:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vui, rõ, cho người mới học — chữ to, dễ đọc từ xa trước camera
+   IDEA: tấm thẻ học (flashcard) nổi trên hình camera của chính mình
+   PICTURE: camera full màn hình làm nền, tay được vẽ lên, thẻ câu hỏi ở giữa
+   COLOUR and TYPE: đỏ & xanh Taegeuk trên nền tối; Be Vietnam Pro + Noto Sans KR
+   LAYOUT: thanh trên (điểm, độ đậm, hướng dẫn) · thẻ giữa · bảng cử chỉ bên phải · nút dưới */
+:root{--red:#e8364a;--blue:#2f6fe0;--ink:#fff;--card:rgba(255,255,255,.96);--cardInk:#16181d;--ok:#1f9d55;--bad:#e8364a;--dim:.72}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0d12;color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.ko{font-family:"Noto Sans KR","Be Vietnam Pro",sans-serif}
+#video,#lop,#che{position:fixed;inset:0;width:100%;height:100%}
+#video{object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .4s}
+#video.on{opacity:1}
+#che{background:#000;opacity:var(--dim);pointer-events:none}
+#lop{pointer-events:none}
+.app{position:relative;z-index:2;min-height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:14px max(3vw,12px) 16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+h1{margin:0;font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.05;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.taeguk{width:34px;height:34px;flex:none}
+h1 small{font:500 15px "Noto Sans KR";opacity:.75}
+.diem{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-weight:600;white-space:nowrap}
+.chip b.ok{color:#5fe39a}.chip b.bad{color:#ff7d8b}
+.dam{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dam input{width:120px;accent-color:var(--red)}
+button,.btn{font:600 16px "Be Vietnam Pro",sans-serif;min-height:46px;padding:10px 18px;border-radius:14px;border:0;cursor:pointer;color:#fff;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.do{background:var(--red)}.xanh{background:var(--blue)}
+.link{background:none;text-decoration:underline;min-height:auto;padding:6px 4px;opacity:.85}
+/* tiến độ chỉ tay (dwell) */
+[data-tay-bam]::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:calc(var(--tay-tien-do,0)*100%);background:#ffd54a;transition:width .05s linear}
+[data-tay-bam].tay-dang-chi{outline:3px solid #ffd54a;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+main.an-hd{grid-template-columns:minmax(0,1fr)}
+main.an-hd .huongdan{display:none}
+.giua{display:grid;place-items:center;min-height:52vh}
+.the{width:min(760px,100%);background:var(--card);color:var(--cardInk);border-radius:26px;padding:clamp(18px,3vw,32px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.the .so{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:#5b606b;font-size:15px}
+.the .so .loa{background:#eef2fb;color:var(--blue);min-height:40px;padding:6px 14px;border-radius:12px}
+.cau{font-size:clamp(24px,3.6vw,38px);font-weight:800;line-height:1.2;margin:10px 0 20px;text-wrap:balance}
+.dapan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dapan button{background:#f1f3f8;color:var(--cardInk);text-align:start;font-size:clamp(18px,2.4vw,24px);min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:12px;border:2px solid transparent}
+.dapan button .k{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:17px}
+.dapan button:disabled{opacity:1;cursor:default}.dapan button:disabled:not(.dung):not(.sai){opacity:.55}
+.dapan button.dung{background:#e3f7ec;border-color:var(--ok)}.dapan button.dung .k{background:var(--ok)}
+.dapan button.sai{background:#fde8eb;border-color:var(--bad)}.dapan button.sai .k{background:var(--bad)}
+.giai{margin-top:16px;padding:14px 16px;border-radius:16px;font-size:17px;display:none}
+.giai.ok{display:block;background:#e3f7ec}.giai.bad{display:block;background:#fde8eb}
+.giai b{display:block;margin-bottom:2px}
+.manhinh{text-align:center;max-width:620px}
+.manhinh h2{font-size:clamp(28px,4vw,46px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+.manhinh p{font-size:18px;opacity:.9;margin:0 0 18px}
+.manhinh .lon{font-size:clamp(64px,10vw,110px);font-weight:800;line-height:1;color:#ffd54a}
+.huongdan{background:rgba(12,14,20,.72);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px;backdrop-filter:blur(6px)}
+.huongdan h3{margin:0 0 10px;font-size:18px}
+.huongdan ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.huongdan li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;padding:8px;border-radius:14px;transition:background .2s}
+.huongdan li.dang{background:rgba(255,213,74,.22)}
+.huongdan .ic{font-size:34px;text-align:center;line-height:1}
+.huongdan li small{display:block;opacity:.75;font-size:14px}
+footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.cam{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.trangthai{display:flex;align-items:center;gap:8px;font-weight:600}
+.trangthai i{width:10px;height:10px;border-radius:50%;background:#888}
+.trangthai.on i{background:#5fe39a;box-shadow:0 0 0 4px rgba(95,227,154,.25)}
+.trangthai.err i{background:var(--red)}
+.dieuhuong{display:flex;gap:10px}
+/* thanh giữ cử chỉ */
+#giu{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.75);border-radius:999px;padding:8px 18px 8px 10px;display:flex;align-items:center;gap:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+#giu.hien{opacity:1}
+#giu .vong{width:34px;height:34px;border-radius:50%;background:conic-gradient(#ffd54a calc(var(--p,0)*360deg),rgba(255,255,255,.2) 0);display:grid;place-items:center;font-size:18px}
+#contro{position:fixed;z-index:6;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid #ffd54a;background:rgba(255,213,74,.25);pointer-events:none;display:none;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.menu{width:min(860px,100%)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;font-size:20px;background:rgba(255,255,255,.12);border:2px solid transparent}
+.tabs button span{font-size:15px;opacity:.8}
+.tabs button.chon{background:#fff;color:#16181d;border-color:#ffd54a}
+.mota{text-align:center;opacity:.85;margin:14px 0}
+.dsbai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dsbai button{background:var(--card);color:var(--cardInk);text-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:16px 18px;border-radius:20px}
+.dsbai b{font-size:20px;line-height:1.2}
+.dsbai small{color:#5b606b;font-size:14px;margin-top:auto}
+.sb{font-size:14px;font-weight:600;color:var(--blue);opacity:1}
+.manhinh .sb{color:#9fc0ff}
+.sao{position:absolute;top:10px;right:14px;font-style:normal;color:#f5b301;font-size:22px}
+.hang{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@media(max-width:700px){.dsbai{grid-template-columns:minmax(0,1fr)}.dsbai button{min-height:96px}.tabs button{font-size:17px;min-height:64px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.huongdan ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){h1 small{display:none}.dapan{grid-template-columns:minmax(0,1fr)}.dapan button{min-height:58px}.huongdan ul{grid-template-columns:minmax(0,1fr)}.diem{margin-inline-start:0}.giua{min-height:40vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<video id="video" playsinline muted></video>
+<div id="che"></div>
+<canvas id="lop"></canvas>
+<div id="contro"></div>
+<div id="giu"><span class="vong" id="giuIc">🖐</span><span id="giuChu">Giữ…</span></div>
+
+<div class="app">
+  <header>
+    <h1>
+      <svg class="taeguk" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/><g transform="rotate(-30 20 20)"><circle cx="20" cy="20" r="15" fill="#cd2e3a"/><path d="M5 20a15 15 0 0 0 30 0z" fill="#0047a0"/><circle cx="12.5" cy="20" r="7.5" fill="#cd2e3a"/><circle cx="27.5" cy="20" r="7.5" fill="#0047a0"/></g></svg>
+      Học tiếng Hàn bằng tay <small class="ko">손으로 배우는 한국어</small>
+    </h1>
+    <div class="diem">
+      <span class="chip" id="nhan">Chọn bài</span>
+      <span class="chip">Đúng: <b class="ok" id="nDung">0</b> · Sai: <b class="bad" id="nSai">0</b> · Đã làm <b id="nLam">0</b>/<span id="nTong">10</span></span>
+      <label class="chip dam">Độ đậm nền <input type="range" id="dam" min="30" max="100" value="72" data-tay-keo> <span id="damSo">72%</span></label>
+      <button id="btnHD" data-tay-bam>Ẩn hướng dẫn</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="giua" id="giua"></section>
+    <aside class="huongdan" aria-label="Hướng dẫn cử chỉ">
+      <h3>Học tiếng Hàn không cần chạm</h3>
+      <ul>
+        <li data-g="xoe5"><span class="ic">🖐</span><span><b>Xòe 5 ngón</b> giữ 2 giây<small>Bắt đầu bài, hiện lại câu hỏi, hoặc sang bài tiếp theo</small></span></li>
+        <li data-g="tro"><span class="ic">☝️</span><span><b>Chỉ ngón trỏ</b> vào A, B, C, D<small>Giữ khoảng 1 giây để chọn</small></span></li>
+        <li data-g="V"><span class="ic">✌️</span><span><b>Giơ chữ V</b> giữ 1 giây<small>Sang câu tiếp theo</small></span></li>
+        <li data-g="nam"><span class="ic">✊</span><span><b>Nắm tay</b> giữ 2 giây<small>Dừng và ẩn câu hỏi</small></span></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="cam">
+      <span class="trangthai" id="tt"><i></i><span id="ttChu">Camera chưa bật</span></span>
+      <button class="do" id="btnCam" data-tay-bam>Bật camera</button>
+      <button class="link" id="btnChuot">Không có camera? Làm bằng chuột</button>
+    </div>
+    <div class="dieuhuong">
+      <button id="btnMenu" data-tay-bam>Danh sách bài</button>
+      <button id="btnLui" data-tay-bam>Quay lại</button>
+      <button class="xanh" id="btnTiep" data-tay-bam>Câu tiếp</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// 3 trình độ × 3 bài × 10 câu. dung = vị trí đáp án đúng (từ 0). doc/docSau = câu đọc bằng giọng Hàn.
+window.KHOA = [
+{cap:'Sơ cấp', ko:'초급', mota:'Mới bắt đầu · TOPIK 1–2', bai:[
+ {ten:'Chào hỏi & chữ Hangul', cau:[
+  {cau:'"안녕하세요" nghĩa là gì?',dapAn:['Xin chào','Cảm ơn','Tạm biệt','Xin lỗi'],dung:0,giaiThich:'"안녕하세요" (an-nyeong-ha-se-yo) là câu chào lịch sự, dùng được cả ngày.',doc:'안녕하세요',docSau:'안녕하세요'},
+  {cau:'"감사합니다" nghĩa là gì?',dapAn:['Không sao','Cảm ơn','Rất vui được gặp','Chúc ngủ ngon'],dung:1,giaiThich:'"감사합니다" là "Cảm ơn" trang trọng. Thân mật hơn: 고마워요.',doc:'감사합니다',docSau:'감사합니다'},
+  {cau:'"Xin lỗi" (trang trọng) tiếng Hàn là?',dapAn:['괜찮아요','반갑습니다','죄송합니다','안녕히 가세요'],dung:2,giaiThich:'죄송합니다 = xin lỗi trang trọng. 괜찮아요 = không sao; 반갑습니다 = rất vui được gặp.',doc:'죄송합니다',docSau:'죄송합니다'},
+  {cau:'Phụ âm "ㄱ" phát âm gần với âm nào?',dapAn:['g / k','n','m','r / l'],dung:0,giaiThich:'ㄱ đọc gần "g" ở đầu từ (가 = ga) và "k" ở cuối âm tiết. ㄴ = n, ㅁ = m, ㄹ = r/l.',doc:'가',docSau:'가, 고, 구'},
+  {cau:'Nguyên âm "ㅓ" đọc là?',dapAn:['a','ơ','u','i'],dung:1,giaiThich:'ㅓ đọc gần "ơ" (어). ㅏ = a, ㅜ = u, ㅣ = i.',doc:'어',docSau:'어'},
+  {cau:'Số "ba" theo số thuần Hàn là?',dapAn:['하나','둘','셋','넷'],dung:2,giaiThich:'하나 (1), 둘 (2), 셋 (3), 넷 (4). Số thuần Hàn dùng để đếm đồ vật, tuổi, giờ.',doc:'하나, 둘, 셋',docSau:'셋'},
+  {cau:'Số "năm" theo số Hán Hàn là?',dapAn:['사','오','육','칠'],dung:1,giaiThich:'사 (4), 오 (5), 육 (6), 칠 (7). Số Hán Hàn dùng cho tiền, ngày tháng, số điện thoại.',doc:'오',docSau:'오'},
+  {cau:'"이거 얼마예요?" dùng để hỏi gì?',dapAn:['Tên','Tuổi','Giờ','Giá tiền'],dung:3,giaiThich:'얼마예요? = Bao nhiêu tiền? Câu cần thiết khi đi mua sắm.',doc:'이거 얼마예요?',docSau:'이거 얼마예요?'},
+  {cau:'"화장실이 어디예요?" nghĩa là?',dapAn:['Nhà vệ sinh ở đâu?','Đây là gì?','Mấy giờ rồi?','Bạn tên gì?'],dung:0,giaiThich:'화장실 = nhà vệ sinh, 어디 = ở đâu.',doc:'화장실이 어디예요?',docSau:'화장실이 어디예요?'},
+  {cau:'"맛있어요" nghĩa là?',dapAn:['Đắt quá','Đẹp quá','Ngon','Mệt'],dung:2,giaiThich:'맛있어요 = ngon. Ngược lại: 맛없어요 = không ngon.',doc:'맛있어요',docSau:'맛있어요'}
+ ]},
+ {ten:'Tiểu từ & câu cơ bản', cau:[
+  {cau:'저는 학생___.  (Tôi là học sinh)',dapAn:['예요','이에요','을','가'],dung:1,giaiThich:'학생 kết thúc bằng phụ âm (patchim ㅇ) nên dùng 이에요.',doc:'저는 학생 ...',docSau:'저는 학생이에요.'},
+  {cau:'저는 의사___.  (Tôi là bác sĩ)',dapAn:['이에요','을','예요','은'],dung:2,giaiThich:'의사 kết thúc bằng nguyên âm nên dùng 예요.',doc:'저는 의사 ...',docSau:'저는 의사예요.'},
+  {cau:'이것___ 책이에요.  (Cái này là quyển sách)',dapAn:['는','은','를','에'],dung:1,giaiThich:'Tiểu từ chủ đề: sau phụ âm dùng 은, sau nguyên âm dùng 는. 이것 kết thúc bằng ㅅ → 은.',doc:'이것 ... 책이에요.',docSau:'이것은 책이에요.'},
+  {cau:'저___ 베트남 사람이에요.',dapAn:['은','을','이','는'],dung:3,giaiThich:'저 kết thúc bằng nguyên âm nên dùng tiểu từ chủ đề 는.',doc:'저 ... 베트남 사람이에요.',docSau:'저는 베트남 사람이에요.'},
+  {cau:'물___ 마셔요.  (Tôi uống nước)',dapAn:['을','를','이','에'],dung:0,giaiThich:'Tiểu từ tân ngữ: sau phụ âm dùng 을, sau nguyên âm dùng 를. 물 kết thúc bằng ㄹ → 을.',doc:'물 ... 마셔요.',docSau:'물을 마셔요.'},
+  {cau:'커피___ 좋아해요.  (Tôi thích cà phê)',dapAn:['을','에서','를','은'],dung:2,giaiThich:'커피 kết thúc bằng nguyên âm nên tiểu từ tân ngữ là 를.',doc:'커피 ... 좋아해요.',docSau:'커피를 좋아해요.'},
+  {cau:'학교___ 가요.  (Tôi đi đến trường)',dapAn:['에','에서','을','는'],dung:0,giaiThich:'Đi/đến một nơi dùng 에 (가다, 오다 + 에).',doc:'학교 ... 가요.',docSau:'학교에 가요.'},
+  {cau:'도서관___ 공부해요.  (Tôi học ở thư viện)',dapAn:['에','를','에서','가'],dung:2,giaiThich:'Nơi diễn ra hành động dùng 에서.',doc:'도서관 ... 공부해요.',docSau:'도서관에서 공부해요.'},
+  {cau:'"사과" nghĩa là gì?',dapAn:['Quả chuối','Quả táo','Sữa','Bánh mì'],dung:1,giaiThich:'사과 là quả táo (cũng có nghĩa "lời xin lỗi"). Chuối = 바나나, sữa = 우유, bánh mì = 빵.',doc:'사과',docSau:'사과'},
+  {cau:'"Mẹ" tiếng Hàn là?',dapAn:['아버지','형','동생','어머니'],dung:3,giaiThich:'어머니 = mẹ (thân mật: 엄마). 아버지 = bố, 형 = anh trai (nam gọi), 동생 = em.',doc:'어머니',docSau:'어머니'}
+ ]},
+ {ten:'Động từ, thì & thời gian', cau:[
+  {cau:'어제 친구를 ___.  (Hôm qua tôi đã gặp bạn)',dapAn:['만나요','만났어요','만날 거예요','만나고'],dung:1,giaiThich:'어제 (hôm qua) → thì quá khứ: 만나다 → 만났어요.',doc:'어제 친구를 ...',docSau:'어제 친구를 만났어요.'},
+  {cau:'내일 영화를 ___.  (Ngày mai tôi sẽ xem phim)',dapAn:['봤어요','봤습니다','볼 거예요','보았어요'],dung:2,giaiThich:'내일 (ngày mai) → tương lai: V + (으)ㄹ 거예요 → 볼 거예요.',doc:'내일 영화를 ...',docSau:'내일 영화를 볼 거예요.'},
+  {cau:'Chia "가다" (đi) sang đuôi -아요/어요:',dapAn:['가아요','거요','가요','가해요'],dung:2,giaiThich:'Gốc 가 có nguyên âm ㅏ → 가 + 아요 → rút gọn thành 가요.',doc:'가다',docSau:'가요'},
+  {cau:'Chia "먹다" (ăn) sang đuôi -아요/어요:',dapAn:['먹아요','먹어요','먹해요','먹요'],dung:1,giaiThich:'Gốc 먹 có nguyên âm ㅓ (không phải ㅏ, ㅗ) → thêm 어요: 먹어요.',doc:'먹다',docSau:'먹어요'},
+  {cau:'Chia "공부하다" (học) sang đuôi -아요/어요:',dapAn:['공부하요','공부어요','공부아요','공부해요'],dung:3,giaiThich:'Động từ kết thúc bằng 하다 → 해요: 공부해요.',doc:'공부하다',docSau:'공부해요'},
+  {cau:'Từ trái nghĩa của "크다" (to, lớn) là?',dapAn:['작다','많다','길다','좋다'],dung:0,giaiThich:'크다 (to) ↔ 작다 (nhỏ). 많다 = nhiều, 길다 = dài, 좋다 = tốt.',doc:'크다',docSau:'작다'},
+  {cau:'"Hôm nay" tiếng Hàn là?',dapAn:['어제','오늘','내일','모레'],dung:1,giaiThich:'어제 = hôm qua, 오늘 = hôm nay, 내일 = ngày mai, 모레 = ngày kia.',doc:'오늘',docSau:'오늘'},
+  {cau:'"Thứ Hai" tiếng Hàn là?',dapAn:['화요일','월요일','수요일','일요일'],dung:1,giaiThich:'월요일 (T2), 화요일 (T3), 수요일 (T4), 목요일 (T5), 금요일 (T6), 토요일 (T7), 일요일 (CN).',doc:'월요일',docSau:'월요일'},
+  {cau:'여름에는 날씨가 ___.  (Mùa hè trời nóng)',dapAn:['추워요','더워요','따뜻해요','시원해요'],dung:1,giaiThich:'덥다 → 더워요 (nóng). 춥다 → 추워요 (lạnh), 따뜻해요 = ấm, 시원해요 = mát.',doc:'여름에는 날씨가 ...',docSau:'여름에는 날씨가 더워요.'},
+  {cau:'매운 음식을 ___ 먹어요.  (Tôi không ăn được đồ cay)',dapAn:['안','잘','못','더'],dung:2,giaiThich:'못 + V = không thể làm (do khả năng). 안 + V = không làm (do không muốn).',doc:'매운 음식을 ... 먹어요.',docSau:'매운 음식을 못 먹어요.'}
+ ]}
+]},
+{cap:'Trung cấp', ko:'중급', mota:'Đã có nền · TOPIK 3–4', bai:[
+ {ten:'Ngữ pháp nối câu', cau:[
+  {cau:'비가 ___ 우산을 가져가세요.  (Trời mưa nên hãy mang ô)',dapAn:['와서','오니까','오지만','오면서'],dung:1,giaiThich:'Câu sau là lời khuyên/mệnh lệnh (가져가세요) thì dùng -(으)니까, không dùng -아서/어서.',doc:'비가 ... 우산을 가져가세요.',docSau:'비가 오니까 우산을 가져가세요.'},
+  {cau:'한국어를 배운 ___ 1년이 됐어요.  (Học tiếng Hàn được 1 năm rồi)',dapAn:['적','수','지','줄'],dung:2,giaiThich:'V-(으)ㄴ 지 + thời gian + 되다: đã làm gì được bao lâu.',doc:'한국어를 배운 ... 1년이 됐어요.',docSau:'한국어를 배운 지 1년이 됐어요.'},
+  {cau:'한국에 가 본 ___이 있어요?  (Bạn đã từng đi Hàn chưa?)',dapAn:['적','지','데','수'],dung:0,giaiThich:'V-아/어 본 적이 있다: đã từng làm gì.',doc:'한국에 가 본 ... 있어요?',docSau:'한국에 가 본 적이 있어요?'},
+  {cau:'하늘을 보니까 내일 비가 ___ 것 같아요.',dapAn:['온','오는','왔던','올'],dung:3,giaiThich:'Phỏng đoán việc tương lai: V-(으)ㄹ 것 같다 → 올 것 같아요.',doc:'내일 비가 ... 것 같아요.',docSau:'내일 비가 올 것 같아요.'},
+  {cau:'피곤해서 오늘은 일찍 ___ 했어요.  (Tôi đã quyết định ngủ sớm)',dapAn:['자려고','자기로','자도','자는데'],dung:1,giaiThich:'V-기로 하다: quyết định/hẹn làm gì.',doc:'오늘은 일찍 ... 했어요.',docSau:'오늘은 일찍 자기로 했어요.'},
+  {cau:'열심히 공부___ 시험에 떨어졌어요.  (Dù đã học chăm vẫn trượt)',dapAn:['해서','하니까','했는데도','하려고'],dung:2,giaiThich:'-(으)ㄴ/는데도: mặc dù… nhưng vẫn (kết quả trái mong đợi).',doc:'열심히 공부 ... 시험에 떨어졌어요.',docSau:'열심히 공부했는데도 시험에 떨어졌어요.'},
+  {cau:'음악을 ___ 공부해요.  (Vừa nghe nhạc vừa học)',dapAn:['들으면서','듣으면서','들어서','듣자마자'],dung:0,giaiThich:'-(으)면서: vừa… vừa. 듣다 là bất quy tắc ㄷ → 들으면서.',doc:'음악을 ... 공부해요.',docSau:'음악을 들으면서 공부해요.'},
+  {cau:'집에 ___ 비가 오기 시작했어요.  (Vừa về đến nhà thì mưa)',dapAn:['도착하면','도착해도','도착하려고','도착하자마자'],dung:3,giaiThich:'V-자마자: ngay khi vừa… thì.',doc:'집에 ... 비가 오기 시작했어요.',docSau:'집에 도착하자마자 비가 오기 시작했어요.'},
+  {cau:'늦잠을 ___ 회사에 지각했어요.  (Vì lỡ ngủ quên nên đi làm muộn)',dapAn:['자려고','자는 바람에','자도','자면'],dung:1,giaiThich:'V-는 바람에: vì (sự việc bất ngờ) nên dẫn đến kết quả xấu.',doc:'늦잠을 ... 회사에 지각했어요.',docSau:'늦잠을 자는 바람에 회사에 지각했어요.'},
+  {cau:'시간이 있으면 제주도에 ___ 싶어요.',dapAn:['가서','가면','가고','가니까'],dung:2,giaiThich:'V-고 싶다: muốn làm gì.',doc:'시간이 있으면 제주도에 ... 싶어요.',docSau:'시간이 있으면 제주도에 가고 싶어요.'}
+ ]},
+ {ten:'Bất quy tắc & kính ngữ', cau:[
+  {cau:'"돕다" (giúp) chia đuôi -아요/어요 là?',dapAn:['돕아요','도와요','도워요','돕어요'],dung:1,giaiThich:'Bất quy tắc ㅂ: ㅂ → 우/오. 돕다 và 곱다 đặc biệt thành 와 → 도와요.',doc:'돕다',docSau:'도와요'},
+  {cau:'"듣다" (nghe) chia đuôi -아요/어요 là?',dapAn:['듣어요','드어요','들어요','들러요'],dung:2,giaiThich:'Bất quy tắc ㄷ: gặp nguyên âm thì ㄷ → ㄹ: 들어요.',doc:'듣다',docSau:'들어요'},
+  {cau:'"모르다" (không biết) chia đuôi -아요/어요 là?',dapAn:['몰라요','모라요','모르어요','몰러요'],dung:0,giaiThich:'Bất quy tắc 르: 르 → ㄹ라/ㄹ러. 모르다 → 몰라요.',doc:'모르다',docSau:'몰라요'},
+  {cau:'"짓다" (xây, đặt tên) chia đuôi -아요/어요 là?',dapAn:['짓어요','지워요','짔어요','지어요'],dung:3,giaiThich:'Bất quy tắc ㅅ: gặp nguyên âm thì ㅅ mất → 지어요. (Chú ý: 웃다 → 웃어요 là quy tắc.)',doc:'짓다',docSau:'지어요'},
+  {cau:'"빨갛다" (đỏ) chia đuôi -아요/어요 là?',dapAn:['빨갛아요','빨개요','빨가요','빨개어요'],dung:1,giaiThich:'Bất quy tắc ㅎ: ㅎ mất và ㅏ → ㅐ: 빨개요.',doc:'빨갛다',docSau:'빨개요'},
+  {cau:'할아버지께서 진지를 ___.  (Ông đang dùng bữa)',dapAn:['먹어요','주무세요','드세요','계세요'],dung:2,giaiThich:'Kính ngữ của 먹다 là 드시다/잡수시다 → 드세요. 주무시다 = ngủ, 계시다 = ở.',doc:'할아버지께서 진지를 ...',docSau:'할아버지께서 진지를 드세요.'},
+  {cau:'(Khiêm nhường) Tôi đã hỏi thầy giáo: 선생님께 ___.',dapAn:['여쭤봤어요','말씀하셨어요','드셨어요','주무셨어요'],dung:0,giaiThich:'여쭙다/여쭈다 là khiêm nhường ngữ của 묻다 (hỏi), dùng khi hỏi người bề trên.',doc:'선생님께 ...',docSau:'선생님께 여쭤봤어요.'},
+  {cau:'이 책 좀 빌려 ___?  (Cho tôi mượn được không ạ?)',dapAn:['드릴까요','받으세요','가세요','주시겠어요'],dung:3,giaiThich:'V-아/어 주시겠어요?: nhờ ai làm gì một cách lịch sự.',doc:'이 책 좀 빌려 ...',docSau:'이 책 좀 빌려 주시겠어요?'},
+  {cau:'창문이 ___ 있어요.  (Cửa sổ đang mở — trạng thái)',dapAn:['열고','열려','여는','열어서'],dung:1,giaiThich:'Bị động 열리다 + -아/어 있다 diễn tả trạng thái kéo dài: 열려 있어요.',doc:'창문이 ... 있어요.',docSau:'창문이 열려 있어요.'},
+  {cau:'학생들이 교실에서 공부하___ 있어요.  (Đang học)',dapAn:['어','아','고','게'],dung:2,giaiThich:'V-고 있다: đang làm gì (hành động đang diễn ra).',doc:'학생들이 교실에서 공부하 ... 있어요.',docSau:'학생들이 교실에서 공부하고 있어요.'}
+ ]},
+ {ten:'Từ vựng & quán dụng ngữ', cau:[
+  {cau:'"경험" nghĩa là gì?',dapAn:['Kinh tế','Kế hoạch','Kinh nghiệm','Cạnh tranh'],dung:2,giaiThich:'경험 = kinh nghiệm. 경제 = kinh tế, 계획 = kế hoạch, 경쟁 = cạnh tranh.',doc:'경험',docSau:'경험'},
+  {cau:'"Kế hoạch" tiếng Hàn là?',dapAn:['계획','경험','결과','기회'],dung:0,giaiThich:'계획 = kế hoạch. 결과 = kết quả, 기회 = cơ hội.',doc:'계획',docSau:'계획'},
+  {cau:'"약속을 지키다" nghĩa là?',dapAn:['Hủy hẹn','Giữ lời hứa','Trễ hẹn','Hẹn gặp'],dung:1,giaiThich:'지키다 = giữ. Hủy hẹn = 약속을 취소하다, trễ hẹn = 약속에 늦다.',doc:'약속을 지키다',docSau:'약속을 지키다'},
+  {cau:'"신경을 쓰다" nghĩa là?',dapAn:['Viết thư','Tiêu tiền','Bị đau đầu','Để tâm, bận lòng'],dung:3,giaiThich:'신경 (thần kinh) + 쓰다 (dùng) → để tâm, lo nghĩ về điều gì.',doc:'신경을 쓰다',docSau:'신경 쓰지 마세요.'},
+  {cau:'Từ gần nghĩa với "걱정하다" (lo lắng):',dapAn:['염려하다','기뻐하다','감사하다','축하하다'],dung:0,giaiThich:'염려하다 = lo lắng, bận tâm (trang trọng hơn 걱정하다).',doc:'걱정하다',docSau:'염려하다'},
+  {cau:'Từ trái nghĩa với "증가하다" (tăng):',dapAn:['발전하다','유지하다','감소하다','변화하다'],dung:2,giaiThich:'증가하다 (tăng) ↔ 감소하다 (giảm). Hay gặp trong bài đọc biểu đồ TOPIK.',doc:'증가하다',docSau:'감소하다'},
+  {cau:'"Tiếc quá / thật đáng tiếc" nói là?',dapAn:['부러워요','아쉬워요','귀찮아요','시원해요'],dung:1,giaiThich:'아쉽다 → 아쉬워요 (tiếc). 부럽다 = ghen tị, 귀찮다 = phiền, 시원하다 = mát/sảng khoái.',doc:'아쉬워요',docSau:'아쉬워요'},
+  {cau:'"수고하셨습니다" thường dùng khi nào?',dapAn:['Chúc mừng sinh nhật','Xin lỗi vì đến muộn','Mời ăn cơm','Cảm ơn ai đã vất vả, lúc tan làm'],dung:3,giaiThich:'수고하셨습니다 = Anh/chị đã vất vả rồi — nói khi kết thúc công việc, tan làm.',doc:'수고하셨습니다',docSau:'수고하셨습니다'},
+  {cau:'"눈이 높다" (nghĩa bóng) là?',dapAn:['Kén chọn, tiêu chuẩn cao','Mắt to','Thị lực tốt','Hay buồn ngủ'],dung:0,giaiThich:'눈이 높다: "mắt cao" → tiêu chuẩn cao, kén chọn (người yêu, đồ dùng…).',doc:'눈이 높다',docSau:'그 사람은 눈이 높아요.'},
+  {cau:'"발이 넓다" (nghĩa bóng) là?',dapAn:['Bàn chân to','Đi bộ nhiều','Quen biết rộng','Hay đi du lịch'],dung:2,giaiThich:'발이 넓다: "chân rộng" → quen biết nhiều người.',doc:'발이 넓다',docSau:'그 사람은 발이 넓어요.'}
+ ]}
+]},
+{cap:'Cao cấp', ko:'고급', mota:'Nâng cao · TOPIK 5–6', bai:[
+ {ten:'Ngữ pháp cao cấp', cau:[
+  {cau:'그 사람은 돈이 많은___ 행복해 보이지 않는다.',dapAn:['김에','데도','탓에','대로'],dung:1,giaiThich:'-(으)ㄴ/는데도: mặc dù. Giàu mà trông không hạnh phúc.',doc:'그 사람은 돈이 많은 ... 행복해 보이지 않는다.',docSau:'그 사람은 돈이 많은데도 행복해 보이지 않는다.'},
+  {cau:'시장에 간 ___ 과일도 좀 사 왔어요.  (Nhân tiện đi chợ)',dapAn:['탓에','반면에','김에','대신에'],dung:2,giaiThich:'V-(으)ㄴ/는 김에: nhân tiện làm việc này thì làm luôn việc kia.',doc:'시장에 간 ... 과일도 좀 사 왔어요.',docSau:'시장에 간 김에 과일도 좀 사 왔어요.'},
+  {cau:'너무 긴장한 ___ 발표를 망쳤다.  (Căng thẳng quá đến mức…)',dapAn:['나머지','김에','셈치고','척하고'],dung:0,giaiThich:'-(으)ㄴ 나머지: vì quá… nên dẫn đến kết quả (thường xấu).',doc:'너무 긴장한 ... 발표를 망쳤다.',docSau:'너무 긴장한 나머지 발표를 망쳤다.'},
+  {cau:'내가 조심하지 않은 ___ 사고가 났다.',dapAn:['덕분에','김에','대로','탓에'],dung:3,giaiThich:'-(으)ㄴ 탓에: tại vì (nguyên nhân tiêu cực). 덕분에 dùng cho kết quả tốt.',doc:'내가 조심하지 않은 ... 사고가 났다.',docSau:'내가 조심하지 않은 탓에 사고가 났다.'},
+  {cau:'선생님 ___ 시험에 합격할 수 있었어요.',dapAn:['탓에','덕분에','바람에','나머지'],dung:1,giaiThich:'N 덕분에: nhờ có… (kết quả tốt).',doc:'선생님 ... 시험에 합격할 수 있었어요.',docSau:'선생님 덕분에 시험에 합격할 수 있었어요.'},
+  {cau:'길이 미끄러워서 넘어질 ___했어요.  (Suýt ngã)',dapAn:['리','줄','뻔','척'],dung:2,giaiThich:'V-(으)ㄹ 뻔하다: suýt nữa thì (nhưng không xảy ra).',doc:'길이 미끄러워서 넘어질 ... 했어요.',docSau:'길이 미끄러워서 넘어질 뻔했어요.'},
+  {cau:'모르면서 아는 ___ 하지 마세요.  (Đừng giả vờ biết)',dapAn:['척','뻔','김','탓'],dung:0,giaiThich:'V-(으)ㄴ/는 척하다: giả vờ.',doc:'모르면서 아는 ... 하지 마세요.',docSau:'모르면서 아는 척하지 마세요.'},
+  {cau:'이번 일은 경험한 ___ 치고 다시 시작합시다.  (Coi như là…)',dapAn:['척','뻔','김','셈'],dung:3,giaiThich:'V-(으)ㄴ 셈 치다: coi như là, xem như.',doc:'이번 일은 경험한 ... 치고 다시 시작합시다.',docSau:'이번 일은 경험한 셈 치고 다시 시작합시다.'},
+  {cau:'어제는 그렇게 춥___ 오늘은 따뜻하네요.',dapAn:['다가','더니','도록','자'],dung:1,giaiThich:'-더니: nhớ lại điều đã thấy trước đây và đối chiếu với hiện tại.',doc:'어제는 그렇게 춥 ... 오늘은 따뜻하네요.',docSau:'어제는 그렇게 춥더니 오늘은 따뜻하네요.'},
+  {cau:'꾸준히 노력하___ 누구나 성공할 수 있다.  (Chỉ cần…)',dapAn:['는 바람에','더니','기만 하면','다가'],dung:2,giaiThich:'V-기만 하면: chỉ cần… thì.',doc:'꾸준히 노력하 ... 누구나 성공할 수 있다.',docSau:'꾸준히 노력하기만 하면 누구나 성공할 수 있다.'}
+ ]},
+ {ten:'Văn viết & từ Hán Hàn', cau:[
+  {cau:'Dạng văn viết (한다체) của "먹어요" là?',dapAn:['먹다요','먹는다','먹습니다','먹지'],dung:1,giaiThich:'Động từ có patchim + 는다: 먹는다. Dùng trong bài viết TOPIK II câu 51–54.',doc:'먹어요',docSau:'먹는다'},
+  {cau:'Dạng văn viết (한다체) của "예뻐요" (tính từ) là?',dapAn:['예쁜다','예쁘는다','예뻐다','예쁘다'],dung:3,giaiThich:'Tính từ ở thì hiện tại giữ nguyên dạng -다: 예쁘다.',doc:'예뻐요',docSau:'예쁘다'},
+  {cau:'"-(으)ㅁ에도 불구하고" nghĩa là?',dapAn:['Mặc dù','Bởi vì','Để mà','Ngay khi'],dung:0,giaiThich:'-(으)ㅁ에도 불구하고 = mặc dù… (văn viết, trang trọng).',doc:'비가 옴에도 불구하고',docSau:'비가 옴에도 불구하고 경기가 진행되었다.'},
+  {cau:'"-에 따르면" nghĩa là?',dapAn:['Ngoài ra','Thay vì','Theo như (nguồn tin)','Đối với'],dung:2,giaiThich:'N에 따르면 = theo như. Ví dụ: 뉴스에 따르면 (theo tin tức).',doc:'뉴스에 따르면',docSau:'뉴스에 따르면 내일 비가 온다고 한다.'},
+  {cau:'"-(으)ㄹ 뿐만 아니라" nghĩa là?',dapAn:['Chỉ… thôi','Không những… mà còn','Thà… còn hơn','Dù… cũng'],dung:1,giaiThich:'-(으)ㄹ 뿐만 아니라 = không những… mà còn.',doc:'이 식당은 쌀 뿐만 아니라 맛도 있다.',docSau:'이 식당은 쌀 뿐만 아니라 맛도 있다.'},
+  {cau:'"환경" nghĩa là?',dapAn:['Hoan nghênh','Giao lưu','Phát triển','Môi trường'],dung:3,giaiThich:'환경 (環境) = môi trường. 환영 = hoan nghênh, 교류 = giao lưu, 발전 = phát triển.',doc:'환경',docSau:'환경 보호'},
+  {cau:'"Chính sách" tiếng Hàn là?',dapAn:['정책','정치','정부','정보'],dung:0,giaiThich:'정책 (政策) = chính sách. 정치 = chính trị, 정부 = chính phủ, 정보 = thông tin.',doc:'정책',docSau:'정책'},
+  {cau:'"고령화 사회" nghĩa là?',dapAn:['Xã hội hiện đại','Xã hội già hóa','Xã hội công nghiệp','Xã hội đa văn hóa'],dung:1,giaiThich:'고령화 (高齡化) = già hóa dân số. Chủ đề rất hay gặp ở TOPIK II.',doc:'고령화 사회',docSau:'고령화 사회'},
+  {cau:'"저출산" nghĩa là?',dapAn:['Xuất khẩu thấp','Thu nhập thấp','Tỉ lệ sinh thấp','Lãi suất thấp'],dung:2,giaiThich:'저 (低 thấp) + 출산 (出産 sinh con) = tỉ lệ sinh thấp.',doc:'저출산',docSau:'저출산 문제'},
+  {cau:'"양극화" nghĩa là?',dapAn:['Toàn cầu hóa','Đô thị hóa','Tự động hóa','Phân hóa hai cực (giàu – nghèo)'],dung:3,giaiThich:'양극화 (兩極化) = phân hóa hai cực. 세계화 = toàn cầu hóa, 도시화 = đô thị hóa, 자동화 = tự động hóa.',doc:'양극화',docSau:'빈부 양극화'}
+ ]},
+ {ten:'Tục ngữ Hàn Quốc', cau:[
+  {cau:'"티끌 모아 태산" tương đương câu nào?',dapAn:['Nước chảy đá mòn','Góp gió thành bão','Tai vách mạch rừng','Ăn quả nhớ kẻ trồng cây'],dung:1,giaiThich:'Nghĩa đen: gom bụi thành núi Thái Sơn → nhiều cái nhỏ góp lại thành cái lớn.',doc:'티끌 모아 태산',docSau:'티끌 모아 태산'},
+  {cau:'"낮말은 새가 듣고 밤말은 쥐가 듣는다" nghĩa là?',dapAn:['Tai vách mạch rừng','Chậm mà chắc','Có công mài sắt có ngày nên kim','Họa vô đơn chí'],dung:0,giaiThich:'Lời ban ngày chim nghe, lời ban đêm chuột nghe → nói gì cũng có thể bị người khác nghe thấy.',doc:'낮말은 새가 듣고 밤말은 쥐가 듣는다',docSau:'낮말은 새가 듣고 밤말은 쥐가 듣는다'},
+  {cau:'"가는 말이 고와야 오는 말이 곱다" nghĩa là?',dapAn:['Đi một ngày đàng học một sàng khôn','Một con ngựa đau cả tàu bỏ cỏ','Mình nói lời hay thì người ta mới đáp lời hay','Chậm mà chắc'],dung:2,giaiThich:'Lời đi có đẹp thì lời về mới đẹp → muốn được đối xử tốt thì mình phải cư xử tốt trước.',doc:'가는 말이 고와야 오는 말이 곱다',docSau:'가는 말이 고와야 오는 말이 곱다'},
+  {cau:'"그림의 떡" nghĩa là?',dapAn:['Đẹp như tranh','Dễ như ăn bánh','Ăn bánh trả tiền','Bánh vẽ — thấy mà không có được'],dung:3,giaiThich:'Bánh trong tranh → thứ mình muốn nhưng không thể có.',doc:'그림의 떡',docSau:'그림의 떡'},
+  {cau:'"식은 죽 먹기" nghĩa là?',dapAn:['Dễ như trở bàn tay','Ăn cháo đá bát','Nguội lạnh, thờ ơ','Chậm chạp'],dung:0,giaiThich:'Ăn cháo nguội (không phải thổi) → việc rất dễ.',doc:'식은 죽 먹기',docSau:'이 문제는 식은 죽 먹기예요.'},
+  {cau:'"소 잃고 외양간 고친다" tương đương câu nào?',dapAn:['Đàn gảy tai trâu','Mất bò mới lo làm chuồng','Trâu chậm uống nước đục','Được voi đòi tiên'],dung:1,giaiThich:'Mất bò rồi mới sửa chuồng → để chuyện xảy ra rồi mới lo khắc phục.',doc:'소 잃고 외양간 고친다',docSau:'소 잃고 외양간 고친다'},
+  {cau:'"우물 안 개구리" tương đương câu nào?',dapAn:['Cá lớn nuốt cá bé','Nước đổ đầu vịt','Ếch ngồi đáy giếng','Chó cắn áo rách'],dung:2,giaiThich:'Con ếch trong giếng → người hiểu biết hạn hẹp.',doc:'우물 안 개구리',docSau:'우물 안 개구리'},
+  {cau:'"고생 끝에 낙이 온다" tương đương câu nào?',dapAn:['Tham thì thâm','Họa vô đơn chí','Có công mài sắt có ngày nên kim','Khổ tận cam lai'],dung:3,giaiThich:'Hết gian khổ thì niềm vui đến → khổ tận cam lai.',doc:'고생 끝에 낙이 온다',docSau:'고생 끝에 낙이 온다'},
+  {cau:'"Đàn gảy tai trâu" — câu tiếng Hàn tương đương là?',dapAn:['소 귀에 경 읽기','우물 안 개구리','그림의 떡','식은 죽 먹기'],dung:0,giaiThich:'소 귀에 경 읽기 = đọc kinh vào tai bò → nói mấy người kia cũng không hiểu.',doc:'소 귀에 경 읽기',docSau:'소 귀에 경 읽기'},
+  {cau:'"발 없는 말이 천 리 간다" nghĩa là?',dapAn:['Ngựa quen đường cũ','Lời nói (tin đồn) lan đi rất nhanh và xa','Đường dài mới biết ngựa hay','Đi chậm mà chắc'],dung:1,giaiThich:'말 vừa là "lời nói" vừa là "con ngựa": lời nói không có chân vẫn đi nghìn dặm → hãy cẩn thận lời nói.',doc:'발 없는 말이 천 리 간다',docSau:'발 없는 말이 천 리 간다'}
+ ]}
+]}
+];
+</script>
+
+<script>
+{
+// ================= TRẠNG THÁI =================
+const CHAM = !!window.BAN_CHAM;
+let camOn = false, landmarker = null;
+const KHOA = window.KHOA;
+let trangThai = 'menu';   // menu | hoc | an | xong
+let capChon = 0, baiChon = 0;
+let BO = [], N = 0, hienTai = 0, traLoi = [];
+const $ = id => document.getElementById(id);
+const giua = $('giua');
+
+const luu = {get(k,d){try{const v=localStorage.getItem('hthbt_'+k);return v===null?d:v}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('hthbt_'+k,v)}catch(e){}}};
+const diemCao = (c,b) => +luu.get('best_'+c+'_'+b, -1);
+
+function napBai(c, b){
+  capChon = c; baiChon = b;
+  BO = KHOA[c].bai[b].cau.map(q => {           // xáo thứ tự đáp án mỗi lần làm
+    const idx = q.dapAn.map((_, i) => i).sort(() => Math.random() - .5);
+    return {...q, dapAn: idx.map(i => q.dapAn[i]), dung: idx.indexOf(q.dung)};
+  });
+  N = BO.length; hienTai = 0; traLoi = new Array(N).fill(null);
+  $('nTong').textContent = N; capNhatDiem();
+  luu.set('cap', c);
+}
+// bài kế tiếp (sang trình độ sau nếu hết bài)
+function baiKe(c, b){ if (b+1 < KHOA[c].bai.length) return [c, b+1]; if (c+1 < KHOA.length) return [c+1, 0]; return null; }
+capChon = Math.min(KHOA.length-1, +luu.get('cap', 0));
+
+// ---- độ đậm nền ----
+const dam = $('dam');
+function datDam(v){v=Math.max(30,Math.min(100,Math.round(v)));dam.value=v;$('damSo').textContent=v+'%';document.documentElement.style.setProperty('--dim',v/100);luu.set('dam',v)}
+dam.addEventListener('input', () => datDam(+dam.value));
+datDam(+luu.get('dam', 72));
+
+// ---- ẩn/hiện hướng dẫn ----
+function datHD(an){$('main').classList.toggle('an-hd',an);$('btnHD').textContent=an?'Hiện hướng dẫn':'Ẩn hướng dẫn';luu.set('anHD',an?'1':'0')}
+$('btnHD').addEventListener('click', () => datHD(!$('main').classList.contains('an-hd')));
+datHD(luu.get('anHD','0')==='1');
+
+// ---- đọc tiếng Hàn ----
+let giongKo = null;
+function chonGiong(){const v=speechSynthesis.getVoices();giongKo=v.find(x=>/ko[-_]KR/i.test(x.lang))||v.find(x=>/^ko/i.test(x.lang))||null}
+if ('speechSynthesis' in window){chonGiong();speechSynthesis.onvoiceschanged=chonGiong}
+function doc(t){
+  if(!t||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\.\.\./g,', '));u.lang='ko-KR';if(giongKo)u.voice=giongKo;u.rate=.85;speechSynthesis.speak(u)}catch(e){}
+}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const coHangul = s => /[가-힣ㄱ-ㆎ]/.test(s);
+
+// ================= VẼ GIAO DIỆN =================
+function capNhatDiem(){
+  const d=traLoi.filter((t,i)=>t!==null&&t===BO[i].dung).length, l=traLoi.filter(t=>t!==null).length;
+  $('nDung').textContent=d;$('nSai').textContent=l-d;$('nLam').textContent=l;
+  return {d,l};
+}
+const nhanBai = () => `${KHOA[capChon].cap} · Bài ${baiChon+1}`;
+function ve(){
+  $('btnLui').disabled = trangThai!=='hoc' || hienTai===0;
+  $('btnTiep').disabled = trangThai!=='hoc';
+  $('btnMenu').disabled = trangThai==='menu';
+  $('nhan').textContent = trangThai==='menu' ? 'Chọn bài' : nhanBai();
+  if (trangThai==='menu'){
+    const k = KHOA[capChon];
+    giua.innerHTML = `<div class="menu">
+      <div class="tabs">${KHOA.map((x,i)=>`<button data-tay-bam data-cap="${i}" class="${i===capChon?'chon':''}"><b>${esc(x.cap)}</b><span class="ko">${esc(x.ko)}</span></button>`).join('')}</div>
+      <p class="mota">${esc(k.mota)} · ${CHAM?'chạm vào một bài để bắt đầu':'chỉ ngón trỏ vào một bài để bắt đầu'}</p>
+      <div class="dsbai">${k.bai.map((b,i)=>{const dc=diemCao(capChon,i);
+        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} câu${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
+      ${CHAM||camOn?'':'<p class="mota">Muốn dùng cử chỉ tay thì bấm <b>Bật camera</b> ở dưới.</p>'}
+    </div>`;
+    giua.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { capChon = +b.dataset.cap; luu.set('cap',capChon); ve(); });
+    giua.querySelectorAll('[data-bai]').forEach(b => b.onclick = () => { napBai(capChon, +b.dataset.bai); trangThai='hoc'; ve(); doc(BO[0].doc); });
+    return;
+  }
+  if (trangThai==='an'){
+    giua.innerHTML = `<div class="manhinh"><h2>Đã dừng</h2><p>Câu hỏi đang ẩn. ${CHAM?'Bấm nút bên dưới':'<b>Xòe 5 ngón giữ 2 giây</b>'} để hiện lại.</p>
+      <button class="do" data-tay-bam id="btnHien">Hiện lại</button></div>`;
+    $('btnHien').onclick = batDau;
+    return;
+  }
+  if (trangThai==='xong'){
+    const {d}=capNhatDiem();
+    const nx = d===N?'Tuyệt đối! 최고예요!':d>=N*.8?'Giỏi lắm! 잘했어요!':d>=N*.5?'Khá rồi, cố thêm chút nữa! 화이팅!':'Làm lại để nhớ bài hơn nhé! 화이팅!';
+    const ke = baiKe(capChon, baiChon);
+    giua.innerHTML = `<div class="manhinh"><p class="sb">${esc(nhanBai())} — ${esc(KHOA[capChon].bai[baiChon].ten)}</p><h2>Hoàn thành!</h2><div class="lon">${d}/${N}</div>
+      <p class="ko">${esc(nx)}</p>
+      <div class="hang">${ke?`<button class="do" data-tay-bam id="btnKe">Bài tiếp theo: ${esc(KHOA[ke[0]].cap)} · Bài ${ke[1]+1}</button>`:''}
+      <button data-tay-bam id="btnLai">Làm lại bài này</button><button data-tay-bam id="btnDS">Danh sách bài</button></div>
+      ${CHAM?'':'<p style="margin-top:12px;font-size:15px;opacity:.75">Hoặc xòe 5 ngón giữ 2 giây để sang bài tiếp theo</p>'}</div>`;
+    if (ke) $('btnKe').onclick = baiTiep;
+    $('btnLai').onclick = lamLai;
+    $('btnDS').onclick = veMenu;
+    return;
+  }
+  // hoc
+  const q = BO[hienTai], t = traLoi[hienTai];
+  const daTL = t!==null;
+  const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
+  giua.innerHTML = `<div class="the">
+    <div class="so"><span>Câu ${hienTai+1}/${N}</span><button class="loa" data-tay-bam id="btnLoa">🔊 Nghe</button></div>
+    <div class="cau ko">${esc(q.cau)}</div>
+    <div class="dapan">${q.dapAn.map((a,i)=>{
+      let c=''; if(daTL){ if(i===q.dung)c='dung'; else if(i===t)c='sai'; }
+      return `<button data-tay-bam data-i="${i}" class="${c} ${coHangul(a)?'ko':''}" ${daTL?'disabled':''}><span class="k">${'ABCD'[i]}</span><span>${esc(a)}</span></button>`;
+    }).join('')}</div>
+    <div class="giai ${daTL?(t===q.dung?'ok':'bad'):''}" id="giai">${daTL?`<b>${t===q.dung?'Chính xác! 정답!':'Chưa đúng. Đáp án: '+'ABCD'[q.dung]}</b>${esc(q.giaiThich)} <br><small style="opacity:.7">${goiY} để ${hienTai<N-1?'sang câu sau':'xem kết quả'}.</small>`:''}</div>
+  </div>`;
+  giua.querySelectorAll('.dapan button').forEach(b => b.onclick = () => chon(+b.dataset.i));
+  $('btnLoa').onclick = () => doc(daTL ? q.docSau : q.doc);
+}
+
+function chon(i){
+  if (trangThai!=='hoc' || traLoi[hienTai]!==null) return;
+  traLoi[hienTai]=i; capNhatDiem(); ve();
+  doc(BO[hienTai].docSau);
+}
+function veMenu(){ trangThai='menu'; try{speechSynthesis.cancel()}catch(e){} ve(); }
+function batDau(){
+  if (trangThai==='xong') return baiKe(capChon,baiChon) ? baiTiep() : lamLai();
+  if (trangThai==='menu'){ // xòe tay ở danh sách: làm bài đầu tiên chưa đạt điểm tối đa
+    const k = KHOA[capChon]; let b = k.bai.findIndex((x,i)=>diemCao(capChon,i)<x.cau.length); if (b<0) b = 0;
+    napBai(capChon, b); trangThai='hoc'; ve(); doc(BO[0].doc); return;
+  }
+  if (trangThai==='hoc') return;
+  trangThai='hoc'; ve(); doc(BO[hienTai].doc);
+}
+function dung(){ if(trangThai==='hoc'){trangThai='an';try{speechSynthesis.cancel()}catch(e){}ve()} }
+function ketThuc(){
+  trangThai='xong';
+  const {d}=capNhatDiem(); if (d > diemCao(capChon,baiChon)) luu.set('best_'+capChon+'_'+baiChon, d);
+  ve();
+}
+function tiep(){
+  if (trangThai!=='hoc') return;
+  if (hienTai<N-1){hienTai++;ve();doc(BO[hienTai].doc)} else ketThuc();
+}
+function lui(){ if(trangThai==='hoc'&&hienTai>0){hienTai--;ve()} }
+function lamLai(){ napBai(capChon, baiChon); trangThai='hoc'; ve(); doc(BO[0].doc) }
+function baiTiep(){ const ke = baiKe(capChon, baiChon); if(!ke) return lamLai(); napBai(ke[0], ke[1]); trangThai='hoc'; ve(); doc(BO[0].doc) }
+$('btnTiep').onclick = tiep;
+$('btnLui').onclick = lui;
+$('btnMenu').onclick = veMenu;
+$('btnChuot').onclick = () => { if(trangThai==='an') batDau(); else if(trangThai==='menu') datHD(true); };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName==='INPUT') return;
+  if (trangThai==='hoc' && traLoi[hienTai]===null && /^[1-4a-dA-D]$/.test(e.key)) chon('1234'.includes(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase()));
+  else if (e.key==='ArrowRight'||e.key==='Enter') tiep();
+  else if (e.key==='ArrowLeft') lui();
+});
+
+// ================= CAMERA + NHẬN DIỆN TAY =================
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const video = $('video'), lop = $('lop'), ctx = lop.getContext('2d');
+landmarker = null;
+function tt(chu, kieu){ $('ttChu').textContent=chu; $('tt').className='trangthai '+(kieu||''); }
+
+async function batCamera(){
+  if (camOn) return;
+  $('btnCam').disabled = true;
+  try{
+    tt('Đang mở camera…');
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+    video.srcObject = stream; await video.play(); video.classList.add('on');
+    tt('Đang tải mô hình nhận diện tay…');
+    const vis = await import(MP + '/+esm');
+    const fs = await vis.FilesetResolver.forVisionTasks(MP + '/wasm');
+    const opt = d => ({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.6,minTrackingConfidence:.5});
+    try{ landmarker = await vis.HandLandmarker.createFromOptions(fs, opt('GPU')); }
+    catch(e){ landmarker = await vis.HandLandmarker.createFromOptions(fs, opt('CPU')); }
+    camOn = true; tt('Camera đang bật', 'on');
+    $('btnCam').textContent = 'Camera đã bật';
+    ve(); vongLap();
+  }catch(e){
+    console.error(e);
+    $('btnCam').disabled = false;
+    const msg = e && e.name==='NotAllowedError' ? 'Chưa được cấp quyền camera' :
+                e && e.name==='NotFoundError' ? 'Không tìm thấy camera' : 'Lỗi: cần mạng để tải mô hình & mở bằng https';
+    tt(msg, 'err');
+  }
+}
+$('btnCam').onclick = batCamera;
+
+// ---- phân loại cử chỉ ----
+const d2 = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+function ngon(lm){
+  const w = lm[0], co = d2(lm[0], lm[9]);
+  const dai = (tip,pip,mcp) => d2(lm[tip],w) > d2(lm[pip],w) && d2(lm[tip],w) > 1.3*d2(lm[mcp],w);
+  return {
+    cai: d2(lm[4], lm[5]) > .5*co && d2(lm[4], lm[17]) > d2(lm[3], lm[17]),
+    tro: dai(8,6,5), giua: dai(12,10,9), nhan: dai(16,14,13), ut: dai(20,18,17)
+  };
+}
+function tenCuChi(lm){
+  const f = ngon(lm);
+  if (f.cai && f.tro && f.giua && f.nhan && f.ut) return 'xoe5';
+  if (!f.tro && !f.giua && !f.nhan && !f.ut) return 'nam';
+  if (f.tro && f.giua && !f.nhan && !f.ut) return 'V';
+  if (f.tro && !f.giua && !f.nhan && !f.ut) return 'tro';
+  return 'khac';
+}
+// lọc ổn định: lấy cử chỉ xuất hiện nhiều nhất trong 6 khung hình gần nhất
+const lichSu = [];
+function onDinh(g){ lichSu.push(g); if(lichSu.length>6) lichSu.shift();
+  const dem={}; lichSu.forEach(x=>dem[x]=(dem[x]||0)+1);
+  return Object.entries(dem).sort((a,b)=>b[1]-a[1])[0][0]; }
+
+// ---- giữ cử chỉ ----
+const GIU = {
+  xoe5:{giay:2, ic:'🖐', chu:'Xòe tay — bắt đầu', ok:()=>trangThai!=='hoc', lam:batDau},
+  nam: {giay:2, ic:'✊', chu:'Nắm tay — dừng',        ok:()=>trangThai==='hoc', lam:dung},
+  V:   {giay:1, ic:'✌️', chu:'Chữ V — câu tiếp',       ok:()=>trangThai==='hoc', lam:tiep}
+};
+let gDang = null, gTu = 0, gDaBan = false;
+function xuLyGiu(g, now){
+  const cfg = GIU[g];
+  if (g !== gDang){ gDang = g; gTu = now; gDaBan = false; }
+  document.querySelectorAll('.huongdan li').forEach(li => li.classList.toggle('dang', li.dataset.g===g));
+  if (!cfg || !cfg.ok() || gDaBan){ $('giu').classList.remove('hien'); return; }
+  const p = Math.min(1, (now-gTu)/1000/cfg.giay);
+  $('giu').classList.add('hien'); $('giu').style.setProperty('--p', p);
+  $('giuIc').textContent = cfg.ic; $('giuChu').textContent = cfg.chu + ' ' + Math.round(p*100) + '%';
+  if (p>=1){ gDaBan = true; $('giu').classList.remove('hien'); cfg.lam(); }
+}
+
+// ---- con trỏ ngón trỏ + chỉ giữ để bấm ----
+const contro = $('contro');
+let cx = innerWidth/2, cy = innerHeight/2, nutDang = null, nutTu = 0, khoa = null, keoTu = 0, dangKeo = false;
+function xoaChi(){ if(nutDang){ nutDang.classList.remove('tay-dang-chi'); nutDang.style.setProperty('--tay-tien-do',0); } nutDang = null; }
+function conTro(lm, now){
+  const p = lm[8];
+  const nx = Math.min(1, Math.max(0, ((1-p.x) - .15) / .70));
+  const ny = Math.min(1, Math.max(0, (p.y - .12) / .66));
+  cx += (nx*innerWidth - cx) * .45; cy += (ny*innerHeight - cy) * .45;
+  contro.style.display = 'block'; contro.style.left = cx+'px'; contro.style.top = cy+'px';
+  const el = document.elementFromPoint(cx, cy);
+  // kéo thanh độ đậm: giữ ngón trỏ trên thanh ~0.5 giây để nắm, rồi di ngang
+  const keo = el && el.closest('[data-tay-keo]');
+  if (keo || dangKeo){
+    xoaChi();
+    if (keo && !dangKeo){ if(!keoTu) keoTu = now; if (now-keoTu > 500) dangKeo = true; }
+    if (dangKeo){ const r = dam.getBoundingClientRect(); datDam(30 + 70*Math.min(1,Math.max(0,(cx-r.left)/r.width)));
+      if (cy < r.top-60 || cy > r.bottom+60) { dangKeo = false; keoTu = 0; } }
+    return;
+  }
+  keoTu = 0;
+  let nut = el && el.closest('[data-tay-bam]');
+  if (nut && (nut.disabled || nut.closest('[hidden]'))) nut = null;
+  if (khoa && nut !== khoa) khoa = null;          // phải rời nút mới bấm lại được
+  if (nut === khoa) nut = null;
+  if (nut !== nutDang){ xoaChi(); nutDang = nut; nutTu = now; }
+  if (nutDang){
+    const p2 = Math.min(1, (now-nutTu)/1000);
+    nutDang.classList.add('tay-dang-chi'); nutDang.style.setProperty('--tay-tien-do', p2);
+    if (p2 >= 1){ const n = nutDang; xoaChi(); khoa = n; n.click(); }
+  }
+}
+function anConTro(){ contro.style.display='none'; xoaChi(); dangKeo=false; keoTu=0; }
+
+// ---- vẽ bàn tay ----
+const NOI = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function veTay(lm){
+  const W = lop.width = innerWidth, H = lop.height = innerHeight;
+  ctx.clearRect(0,0,W,H);
+  if (!lm) return;
+  // khớp với video object-fit:cover + lật gương
+  const vw = video.videoWidth||640, vh = video.videoHeight||480, s = Math.max(W/vw, H/vh);
+  const ox = (W - vw*s)/2, oy = (H - vh*s)/2;
+  const P = q => [W - (ox + q.x*vw*s), oy + q.y*vh*s];
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineCap='round';
+  NOI.forEach(([a,b]) => { const A=P(lm[a]),B=P(lm[b]); ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke(); });
+  lm.forEach((q,i) => { const [x,y]=P(q); ctx.beginPath(); ctx.arc(x,y,i===8?9:5,0,7); ctx.fillStyle = i===8?'#ffd54a':(i%4===0?'#e8364a':'#2f6fe0'); ctx.fill(); });
+}
+
+let lastT = -1;
+function vongLap(){
+  requestAnimationFrame(vongLap);
+  if (!landmarker || video.readyState < 2 || video.currentTime === lastT) return;
+  lastT = video.currentTime;
+  const now = performance.now();
+  let kq; try{ kq = landmarker.detectForVideo(video, now); }catch(e){ return; }
+  const lm = kq.landmarks && kq.landmarks[0];
+  veTay(lm);
+  if (!lm){ lichSu.length = 0; xuLyGiu(null, now); anConTro(); return; }
+  const g = onDinh(tenCuChi(lm));
+  xuLyGiu(g, now);
+  if (g === 'tro') conTro(lm, now); else anConTro();
+}
+addEventListener('resize', () => { lop.width = innerWidth; lop.height = innerHeight; });
+
+ve();
+}
+</script>
+</body>
+</html>
