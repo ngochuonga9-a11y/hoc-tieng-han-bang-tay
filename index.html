@@ -56,6 +56,18 @@ main.an-hd .huongdan{display:none}
 .dapan button{background:#f1f3f8;color:var(--cardInk);text-align:start;font-size:clamp(18px,2.4vw,24px);min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:12px;border:2px solid transparent}
 .dapan button .k{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:17px}
 .dapan button:disabled{opacity:1;cursor:default}.dapan button:disabled:not(.dung):not(.sai){opacity:.55}
+.hdDoc{text-align:center;color:#5b606b;font-weight:600;margin:6px 0}
+.chuDoc{text-align:center;font-size:clamp(56px,11vw,104px);font-weight:800;line-height:1.15;margin:4px 0 10px}
+.chuDoc.dai{font-size:clamp(32px,6.4vw,60px)}
+.demWrap{display:grid;place-items:center;margin:8px 0 16px}
+.dem{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--red) calc(var(--p)*360deg),#e8ebf2 0)}
+.dem span{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--cardInk)}
+.rong{display:block;width:100%}
+.lo{text-align:center;background:#eef2fb;border-radius:18px;padding:14px}
+.pa{font-size:clamp(24px,3.4vw,34px);font-weight:800;color:var(--blue)}
+.dt,.ng{font-size:18px;margin-top:4px}.gc{font-size:15px;color:#5b606b;margin-top:8px}
+.hai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hai button{min-height:64px;font-size:18px}.tlok{background:var(--ok)}.tlsai{background:var(--bad)}
 .dapan button.dai{font-size:clamp(16px,1.8vw,19px);line-height:1.4}
 .dapan button.dung{background:#e3f7ec;border-color:var(--ok)}.dapan button.dung .k{background:var(--ok)}
 .dapan button.sai{background:#fde8eb;border-color:var(--bad)}.dapan button.sai .k{background:var(--bad)}
@@ -86,7 +98,7 @@ footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:s
 #giu .vong{width:34px;height:34px;border-radius:50%;background:conic-gradient(#ffd54a calc(var(--p,0)*360deg),rgba(255,255,255,.2) 0);display:grid;place-items:center;font-size:18px}
 #contro{position:fixed;z-index:6;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid #ffd54a;background:rgba(255,213,74,.25);pointer-events:none;display:none;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
 .menu{width:min(860px,100%)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;font-size:20px;background:rgba(255,255,255,.12);border:2px solid transparent}
 .tabs button span{font-size:15px;opacity:.8}
 .tabs button.chon{background:#fff;color:#16181d;border-color:#ffd54a}
@@ -99,7 +111,7 @@ footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:s
 .manhinh .sb{color:#9fc0ff}
 .sao{position:absolute;top:10px;right:14px;font-style:normal;color:#f5b301;font-size:22px}
 .hang{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-@media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.dsbai{grid-template-columns:minmax(0,1fr)}.dsbai button{min-height:96px}.tabs button{font-size:17px;min-height:64px}}
+@media(max-width:700px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.dsbai{grid-template-columns:minmax(0,1fr)}.dsbai button{min-height:96px}.tabs button{font-size:17px;min-height:64px}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.huongdan ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){h1 small{display:none}.dapan{grid-template-columns:minmax(0,1fr)}.dapan button{min-height:58px}.huongdan ul{grid-template-columns:minmax(0,1fr)}.diem{margin-inline-start:0}.giua{min-height:40vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -310,6 +322,45 @@ window.KHOA.push(
   {cau:'"궁금한 것이 있으면 질문하세요."\n(Nếu có thắc mắc thì hãy hỏi.)',dapAn:['휴가는 며칠이에요? 월급은 언제 올라요?','네, 입사하면 어떤 업무를 먼저 배우게 되는지 궁금합니다.','점심은 공짜예요?','언제 퇴근해요?'],dung:1,giaiThich:'"Vâng, tôi muốn biết nếu vào công ty thì tôi sẽ học công việc gì trước." — Mẹo: hỏi về công việc, tránh hỏi ngay về lương, nghỉ phép.',doc:'궁금한 것이 있으면 질문하세요.',docSau:'네, 입사하면 어떤 업무를 먼저 배우게 되는지 궁금합니다.'}
  ]}
 ]});
+window.KHOA.push(
+{cap:'Luyện đọc', ko:'읽기', mota:'Nhìn chữ Hangul, tự đọc to trong 5 giây, rồi xem cách đọc đúng', bai:[
+ {ten:'Đọc từ đơn giản (không patchim)', loai:'doc', cau:[
+  {doc:'나무',phatAm:'na-mu',nghia:'cái cây'},
+  {doc:'바다',phatAm:'ba-da',nghia:'biển'},
+  {doc:'우유',phatAm:'u-yu',nghia:'sữa'},
+  {doc:'아이',phatAm:'a-i',nghia:'đứa trẻ'},
+  {doc:'모자',phatAm:'mo-ja',nghia:'cái mũ'},
+  {doc:'고기',phatAm:'go-gi',nghia:'thịt'},
+  {doc:'오이',phatAm:'o-i',nghia:'dưa chuột'},
+  {doc:'비누',phatAm:'bi-nu',nghia:'xà phòng'},
+  {doc:'의자',phatAm:'ui-ja',nghia:'cái ghế',ghiChu:'의 ở đầu từ đọc là "ưi".'},
+  {doc:'사과',phatAm:'sa-gwa',nghia:'quả táo',ghiChu:'과 = ㄱ + ㅘ, đọc lướt "goa".'}
+ ]},
+ {ten:'Đọc từ có patchim & nối âm', loai:'doc', cau:[
+  {doc:'한국',phatAm:'han-guk',nghia:'Hàn Quốc'},
+  {doc:'사랑',phatAm:'sa-rang',nghia:'tình yêu'},
+  {doc:'물',phatAm:'mul',nghia:'nước'},
+  {doc:'친구',phatAm:'chin-gu',nghia:'bạn bè'},
+  {doc:'학생',phatAm:'hak-ssaeng',docThuc:'학쌩',nghia:'học sinh',ghiChu:'Sau patchim ㄱ, phụ âm ㅅ được đọc căng thành ㅆ.'},
+  {doc:'음식',phatAm:'eum-sik',nghia:'đồ ăn'},
+  {doc:'선생님',phatAm:'seon-saeng-nim',nghia:'giáo viên'},
+  {doc:'한국어',phatAm:'han-gu-geo',docThuc:'한구거',nghia:'tiếng Hàn',ghiChu:'Nối âm: patchim ㄱ chuyển sang âm tiết sau bắt đầu bằng ㅇ.'},
+  {doc:'음악',phatAm:'eu-mak',docThuc:'으막',nghia:'âm nhạc',ghiChu:'Nối âm: patchim ㅁ chuyển sang 악 → 으막.'},
+  {doc:'감사합니다',phatAm:'gam-sa-ham-ni-da',docThuc:'감사함니다',nghia:'cảm ơn',ghiChu:'Biến âm mũi: ㅂ đứng trước ㄴ đọc thành ㅁ.'}
+ ]},
+ {ten:'Đọc câu ngắn giao tiếp', loai:'doc', cau:[
+  {doc:'안녕하세요',phatAm:'an-nyeong-ha-se-yo',nghia:'Xin chào'},
+  {doc:'만나서 반갑습니다',phatAm:'man-na-seo ban-gap-sseum-ni-da',docThuc:'만나서 반갑씀니다',nghia:'Rất vui được gặp bạn'},
+  {doc:'저는 베트남 사람이에요',phatAm:'jeo-neun be-teu-nam sa-ra-mi-e-yo',docThuc:'저는 베트남 사라미에요',nghia:'Tôi là người Việt Nam'},
+  {doc:'이름이 뭐예요?',phatAm:'i-reu-mi mwo-ye-yo',docThuc:'이르미 뭐예요',nghia:'Bạn tên là gì?'},
+  {doc:'이거 얼마예요?',phatAm:'i-geo eol-ma-ye-yo',nghia:'Cái này bao nhiêu tiền?'},
+  {doc:'화장실이 어디예요?',phatAm:'hwa-jang-si-ri eo-di-ye-yo',docThuc:'화장시리 어디예요',nghia:'Nhà vệ sinh ở đâu?'},
+  {doc:'맛있어요',phatAm:'ma-si-sseo-yo',docThuc:'마시써요',nghia:'Ngon quá'},
+  {doc:'괜찮아요',phatAm:'gwaen-cha-na-yo',docThuc:'괜차나요',nghia:'Không sao đâu',ghiChu:'ㅎ trong patchim ㄶ bị câm khi nối với nguyên âm.'},
+  {doc:'잘 먹겠습니다',phatAm:'jal meok-get-sseum-ni-da',docThuc:'잘 먹껟씀니다',nghia:'Tôi xin phép ăn (nói trước bữa ăn)'},
+  {doc:'사랑해요',phatAm:'sa-rang-hae-yo',nghia:'Anh/em yêu em/anh'}
+ ]}
+]});
 </script>
 
 <script>
@@ -330,10 +381,13 @@ const diemCao = (c,b) => +luu.get('best_'+c+'_'+b, -1);
 
 function napBai(c, b){
   capChon = c; baiChon = b;
-  BO = KHOA[c].bai[b].cau.map(q => {           // xáo thứ tự đáp án mỗi lần làm
+  const loai = KHOA[c].bai[b].loai;
+  BO = KHOA[c].bai[b].cau.map(q => {
+    if (loai==='doc') return {...q, loai:'doc', dung:1};           // xáo thứ tự đáp án mỗi lần làm
     const idx = q.dapAn.map((_, i) => i).sort(() => Math.random() - .5);
     return {...q, dapAn: idx.map(i => q.dapAn[i]), dung: idx.indexOf(q.dung)};
   });
+  for (const k in mo) delete mo[k];
   N = BO.length; hienTai = 0; traLoi = new Array(N).fill(null);
   $('nTong').textContent = N; capNhatDiem();
   luu.set('cap', c);
@@ -366,6 +420,40 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const coHangul = s => /[가-힣ㄱ-ㆎ]/.test(s);
 
 // ================= VẼ GIAO DIỆN =================
+let demT = null; const mo = {};
+function docCau(){ const q = BO[hienTai]; if (q && q.loai!=='doc') doc(q.doc); }
+function moDoc(){ clearInterval(demT); mo[hienTai] = true; ve(); doc(BO[hienTai].doc); }
+function veDoc(q, t){
+  const daMo = mo[hienTai] || t!==null;
+  const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
+  giua.innerHTML = `<div class="the">
+    <div class="so"><span>Câu ${hienTai+1}/${N}</span>${daMo?'<button class="loa" data-tay-bam id="btnLoa">🔊 Nghe lại</button>':''}</div>
+    <p class="hdDoc">${daMo?'Cách đọc đúng':'Chị tự đọc to từ này nhé 👇'}</p>
+    <div class="chuDoc ko ${q.doc.length>6?'dai':''}">${esc(q.doc)}</div>
+    ${!daMo?`<div class="demWrap"><div class="dem" id="dem" style="--p:0"><span id="demSo">5</span></div></div>
+      <button class="xanh rong" data-tay-bam id="btnMo">Xem cách đọc ngay</button>`:
+    `<div class="lo"><div class="pa">${esc(q.phatAm)}</div>
+      ${q.docThuc?`<div class="dt">Đọc thực tế: <b class="ko">[${esc(q.docThuc)}]</b></div>`:''}
+      <div class="ng">Nghĩa: <b>${esc(q.nghia)}</b></div>
+      ${q.ghiChu?`<div class="gc">💡 ${esc(q.ghiChu)}</div>`:''}</div>
+     ${t===null?`<p class="hdDoc">Chị đọc có đúng không?</p><div class="hai"><button data-tay-bam data-tl="1" class="tlok">✓ Tôi đọc đúng</button><button data-tay-bam data-tl="0" class="tlsai">✗ Chưa đúng</button></div>`:
+     `<div class="giai ${t===1?'ok':'bad'}"><b>${t===1?'Giỏi lắm! 잘했어요!':'Không sao, nghe lại và đọc theo vài lần nhé!'}</b><small style="opacity:.7">${goiY} để ${hienTai<N-1?'sang từ tiếp':'xem kết quả'}.</small></div>`}`}
+  </div>`;
+  if (!daMo){
+    let n = 5; const t0 = Date.now();
+    demT = setInterval(() => {
+      const p = Math.min(1,(Date.now()-t0)/5000), el = document.getElementById('dem');
+      if (!el){ clearInterval(demT); return; }
+      el.style.setProperty('--p', p); document.getElementById('demSo').textContent = Math.max(0, Math.ceil(5 - p*5));
+      if (p>=1) moDoc();
+    }, 100);
+    $('btnMo').onclick = moDoc;
+  } else {
+    $('btnLoa').onclick = () => doc(q.doc);
+    giua.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => chon(+b.dataset.tl));
+  }
+}
+
 function capNhatDiem(){
   const d=traLoi.filter((t,i)=>t!==null&&t===BO[i].dung).length, l=traLoi.filter(t=>t!==null).length;
   $('nDung').textContent=d;$('nSai').textContent=l-d;$('nLam').textContent=l;
@@ -373,6 +461,7 @@ function capNhatDiem(){
 }
 const nhanBai = () => `${KHOA[capChon].cap} · Bài ${baiChon+1}`;
 function ve(){
+  clearInterval(demT);
   $('btnLui').disabled = trangThai!=='hoc' || hienTai===0;
   $('btnTiep').disabled = trangThai!=='hoc';
   $('btnMenu').disabled = trangThai==='menu';
@@ -383,11 +472,11 @@ function ve(){
       <div class="tabs">${KHOA.map((x,i)=>`<button data-tay-bam data-cap="${i}" class="${i===capChon?'chon':''}"><b>${esc(x.cap)}</b><span class="ko">${esc(x.ko)}</span></button>`).join('')}</div>
       <p class="mota">${esc(k.mota)} · ${CHAM?'chạm vào một bài để bắt đầu':'chỉ ngón trỏ vào một bài để bắt đầu'}</p>
       <div class="dsbai">${k.bai.map((b,i)=>{const dc=diemCao(capChon,i);
-        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} câu${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
+        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} ${b.loai==='doc'?'từ/câu · luyện đọc':'câu'}${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
       ${CHAM||camOn?'':'<p class="mota">Muốn dùng cử chỉ tay thì bấm <b>Bật camera</b> ở dưới.</p>'}
     </div>`;
     giua.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { capChon = +b.dataset.cap; luu.set('cap',capChon); ve(); });
-    giua.querySelectorAll('[data-bai]').forEach(b => b.onclick = () => { napBai(capChon, +b.dataset.bai); trangThai='hoc'; ve(); doc(BO[0].doc); });
+    giua.querySelectorAll('[data-bai]').forEach(b => b.onclick = () => { napBai(capChon, +b.dataset.bai); trangThai='hoc'; ve(); docCau(); });
     return;
   }
   if (trangThai==='an'){
@@ -412,6 +501,7 @@ function ve(){
   }
   // hoc
   const q = BO[hienTai], t = traLoi[hienTai];
+  if (q.loai==='doc') return veDoc(q, t);
   const daTL = t!==null;
   const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
   giua.innerHTML = `<div class="the">
@@ -437,10 +527,10 @@ function batDau(){
   if (trangThai==='xong') return baiKe(capChon,baiChon) ? baiTiep() : lamLai();
   if (trangThai==='menu'){ // xòe tay ở danh sách: làm bài đầu tiên chưa đạt điểm tối đa
     const k = KHOA[capChon]; let b = k.bai.findIndex((x,i)=>diemCao(capChon,i)<x.cau.length); if (b<0) b = 0;
-    napBai(capChon, b); trangThai='hoc'; ve(); doc(BO[0].doc); return;
+    napBai(capChon, b); trangThai='hoc'; ve(); docCau(); return;
   }
   if (trangThai==='hoc') return;
-  trangThai='hoc'; ve(); doc(BO[hienTai].doc);
+  trangThai='hoc'; ve(); docCau();
 }
 function dung(){ if(trangThai==='hoc'){trangThai='an';try{speechSynthesis.cancel()}catch(e){}ve()} }
 function ketThuc(){
@@ -450,11 +540,11 @@ function ketThuc(){
 }
 function tiep(){
   if (trangThai!=='hoc') return;
-  if (hienTai<N-1){hienTai++;ve();doc(BO[hienTai].doc)} else ketThuc();
+  if (hienTai<N-1){hienTai++;ve();docCau()} else ketThuc();
 }
 function lui(){ if(trangThai==='hoc'&&hienTai>0){hienTai--;ve()} }
-function lamLai(){ napBai(capChon, baiChon); trangThai='hoc'; ve(); doc(BO[0].doc) }
-function baiTiep(){ const ke = baiKe(capChon, baiChon); if(!ke) return lamLai(); napBai(ke[0], ke[1]); trangThai='hoc'; ve(); doc(BO[0].doc) }
+function lamLai(){ napBai(capChon, baiChon); trangThai='hoc'; ve(); docCau() }
+function baiTiep(){ const ke = baiKe(capChon, baiChon); if(!ke) return lamLai(); napBai(ke[0], ke[1]); trangThai='hoc'; ve(); docCau() }
 $('btnTiep').onclick = tiep;
 $('btnLui').onclick = lui;
 $('btnMenu').onclick = veMenu;
