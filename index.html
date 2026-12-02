@@ -478,6 +478,79 @@ window.KHOA.push(
  ]}
 ]});
 
+(function(){
+const N_=(chu,am,noi,viDu,nghia,ghi)=>({loai:'hoc',chu,am,noi,viDu,nghia,ghi});
+const P_=(chu,ten,am,noi,viDu,nghia,ghi)=>({loai:'hoc',chu,ten,am,noi,viDu,nghia,ghi});
+const G_=(chu,cong,am,viDu,nghia,ghi)=>({loai:'hoc',chu,cong,am,noi:chu,viDu,nghia,ghi});
+const T_=(cau,dapAn,dung,giaiThich,doc)=>({cau,dapAn,dung,giaiThich,doc,docSau:doc});
+window.KHOA.push({cap:'Hangul', ko:'한글', mota:'Cho người mới bắt đầu: chữ cái, cách đọc, cách ghép chữ', bai:[
+ {ten:'10 nguyên âm cơ bản', loai:'hoc', cau:[
+  N_('ㅏ','a','아','아기','em bé','Nguyên âm đứng một mình phải thêm ㅇ (câm) phía trước: ㅏ → 아.'),
+  N_('ㅑ','ya','야','야구','bóng chày','Thêm một nét ngang → thêm âm "y".'),
+  N_('ㅓ','ơ','어','어머니','mẹ'),
+  N_('ㅕ','yơ','여','여자','phụ nữ, con gái'),
+  N_('ㅗ','ô','오','오이','dưa chuột'),
+  N_('ㅛ','yô','요','요리','nấu ăn'),
+  N_('ㅜ','u','우','우유','sữa'),
+  N_('ㅠ','yu','유','유리','thủy tinh'),
+  N_('ㅡ','ư','으','스키','trượt tuyết'),
+  N_('ㅣ','i','이','이름','tên')
+ ]},
+ {ten:'14 phụ âm cơ bản', loai:'hoc', cau:[
+  P_('ㄱ','기역','g / k','가','가방','cái túi','Đầu từ đọc nhẹ như "g", cuối chữ đọc "k".'),
+  P_('ㄴ','니은','n','나','나무','cái cây'),
+  P_('ㄷ','디귿','đ / t','다','다리','cái chân; cây cầu'),
+  P_('ㄹ','리을','r / l','라','라면','mì ăn liền','Giữa từ đọc "r", cuối chữ đọc "l".'),
+  P_('ㅁ','미음','m','마','머리','đầu, tóc'),
+  P_('ㅂ','비읍','b / p','바','바지','cái quần'),
+  P_('ㅅ','시옷','s','사','사자','sư tử'),
+  P_('ㅇ','이응','câm / ng','아','아이','đứa trẻ','Đứng đầu chữ thì câm; đứng cuối chữ đọc "ng".'),
+  P_('ㅈ','지읒','ch / j','자','자동차','ô tô'),
+  P_('ㅊ','치읓','ch (bật hơi)','차','차','trà; xe','Giống ㅈ nhưng bật mạnh hơi ra.'),
+  P_('ㅋ','키읔','kh','카','코','cái mũi','Giống ㄱ nhưng bật hơi.'),
+  P_('ㅌ','티읕','th','타','토끼','con thỏ','Giống ㄷ nhưng bật hơi.'),
+  P_('ㅍ','피읖','ph','파','포도','quả nho','Giống ㅂ nhưng bật hơi.'),
+  P_('ㅎ','히읗','h','하','하늘','bầu trời')
+ ]},
+ {ten:'Cách ghép chữ', loai:'hoc', cau:[
+  G_('가','ㄱ + ㅏ','ga','가수','ca sĩ','Nguyên âm dọc (ㅏㅓㅣ…): phụ âm đứng BÊN TRÁI.'),
+  G_('고','ㄱ + ㅗ','gô','고기','thịt','Nguyên âm ngang (ㅗㅜㅡ…): phụ âm đứng PHÍA TRÊN.'),
+  G_('나','ㄴ + ㅏ','na','나라','đất nước'),
+  G_('무','ㅁ + ㅜ','mu','무','củ cải'),
+  G_('한','ㅎ + ㅏ + ㄴ','han','한국','Hàn Quốc','Phụ âm cuối (patchim) luôn nằm PHÍA DƯỚI.'),
+  G_('국','ㄱ + ㅜ + ㄱ','guk','국수','mì sợi'),
+  G_('밥','ㅂ + ㅏ + ㅂ','bap','밥','cơm'),
+  G_('물','ㅁ + ㅜ + ㄹ','mul','물','nước'),
+  G_('강','ㄱ + ㅏ + ㅇ','gang','강','dòng sông','ㅇ ở cuối chữ đọc là "ng".'),
+  G_('사랑','사 (ㅅ+ㅏ) + 랑 (ㄹ+ㅏ+ㅇ)','sa-rang','사랑해요','anh/em yêu em/anh','Từ nhiều chữ: ghép từng chữ rồi đọc liền.')
+ ]},
+ {ten:'Âm căng & nguyên âm ghép', loai:'hoc', cau:[
+  N_('ㄲ','kk (căng)','까','까치','chim ác là','Âm căng: gấp đôi phụ âm, đọc gằn, không bật hơi.'),
+  N_('ㄸ','tt (căng)','따','딸기','dâu tây'),
+  N_('ㅃ','pp (căng)','빠','빵','bánh mì'),
+  N_('ㅆ','ss (căng)','싸','싸다','rẻ'),
+  N_('ㅉ','jj (căng)','짜','짜다','mặn'),
+  N_('ㅐ','e (mở)','애','개','con chó','ㅐ và ㅔ ngày nay đọc gần như giống nhau.'),
+  N_('ㅔ','ê','에','게','con cua'),
+  N_('ㅘ','oa','와','사과','quả táo','ㅗ + ㅏ = ㅘ'),
+  N_('ㅝ','uơ','워','원','đồng won','ㅜ + ㅓ = ㅝ'),
+  N_('ㅢ','ưi','의','의사','bác sĩ','ㅡ + ㅣ = ㅢ')
+ ]},
+ {ten:'Trắc nghiệm ghép chữ', cau:[
+  T_('ㅂ + ㅏ = ?',['바','비','보','부'],0,'ㅂ (b) + ㅏ (a) = 바 (ba).','바'),
+  T_('ㅅ + ㅗ = ?',['수','소','서','사'],1,'ㅅ (s) + ㅗ (ô) = 소 (sô) — con bò.','소'),
+  T_('ㄴ + ㅜ + ㄴ = ?',['논','난','눈','눌'],2,'눈 (nun) = mắt; tuyết.','눈'),
+  T_('ㅁ + ㅏ + ㄹ = ?',['만','물','몰','말'],3,'말 (mal) = lời nói; con ngựa.','말'),
+  T_('Chữ 집 (nhà) gồm những chữ cái nào?',['ㅈ + ㅣ + ㅂ','ㅊ + ㅣ + ㅂ','ㅈ + ㅣ + ㅍ','ㅈ + ㅡ + ㅂ'],0,'집 = ㅈ (j) + ㅣ (i) + ㅂ (p).','집'),
+  T_('Phụ âm ㅎ đọc là âm gì?',['k','h','m','s'],1,'ㅎ (히읗) đọc là "h": 하늘 (bầu trời).','하'),
+  T_('Chữ nào đọc là "ma"?',['나','바','마','머'],2,'ㅁ (m) + ㅏ (a) = 마.','마'),
+  T_('Chữ nào đọc là "khô" (bật hơi)?',['고','꼬','호','코'],3,'ㅋ là âm bật hơi "kh": 코 = cái mũi.','코'),
+  T_('Nguyên âm ㅠ đọc là?',['yu','yô','u','ư'],0,'ㅠ = yu, như trong 우유 (sữa).','유'),
+  T_('ㅇ ở cuối chữ (như 방) đọc là?',['câm','ng','n','m'],1,'ㅇ đứng đầu thì câm, đứng cuối đọc "ng": 방 = bang (căn phòng).','방')
+ ]}
+]});
+})();
+
 // Phỏng vấn: chuyển sang dạng học thuộc câu hỏi – câu trả lời
 (function(){ const k = window.KHOA.find(x=>x.cap==='Phỏng vấn'); if(!k) return;
   k.mota = 'Câu hỏi phỏng vấn thường gặp & câu trả lời mẫu đầy đủ để học thuộc';
@@ -548,7 +621,7 @@ function napBai(c, b){
   const loai = KHOA[c].bai[b].loai;
   BO = KHOA[c].bai[b].cau.map(q => {
     if (loai==='doc') return {...q, loai:'doc', dung:1};
-    if (loai==='qa') return {...q, dung:1};
+    if (loai==='qa'||loai==='hoc') return {...q, dung:1};
     if (loai==='xep'){ let tr; do { tr = q.tu.map((_,i)=>i).sort(()=>Math.random()-.5); } while (q.tu.length>1 && tr.every((v,i)=>v===i)); return {...q, loai:'xep', dung:1, tron:tr}; }           // xáo thứ tự đáp án mỗi lần làm
     const idx = q.dapAn.map((_, i) => i).sort(() => Math.random() - .5);
     return {...q, dapAn: idx.map(i => q.dapAn[i]), dung: idx.indexOf(q.dung)};
@@ -599,7 +672,7 @@ let demT = null; const mo = {}, pct = {}, nghe = {};
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const coMic = !!SR && !CHAM;
 let rec = null;
-function docCau(){ const q = BO[hienTai]; if (!q) return; if (q.loai==='qa') return doc2(q.hoi, q.tl); if (q.loai!=='doc') doc(q.doc); }
+function docCau(){ const q = BO[hienTai]; if (!q) return; if (q.loai==='qa') return doc2(q.hoi, q.tl); if (q.loai==='hoc') return doc2(q.noi, q.viDu); if (q.loai!=='doc') doc(q.doc); }
 function moDoc(){ clearInterval(demT); mo[hienTai] = true; ve(); doc(BO[hienTai].doc); }
 // tách chữ Hàn thành phụ âm đầu / nguyên âm / patchim để chấm điểm từng phần
 function tachJamo(s){
@@ -667,6 +740,21 @@ function doc2(a, b){
   try{ speechSynthesis.cancel();
     noi(a); noi(b);
   }catch(e){}
+}
+function veHoc(q){
+  if (traLoi[hienTai]===null){ traLoi[hienTai]=1; capNhatDiem(); }
+  const goiY = CHAM ? 'Bấm Câu tiếp' : 'Giơ chữ V';
+  giua.innerHTML = `<div class="the">
+    <div class="so"><span>${hienTai+1}/${N}</span><button class="loa" data-tay-bam id="btnHocNghe">🔊 Nghe</button></div>
+    <div class="chuDoc ko">${esc(q.chu)}</div>
+    ${q.ten?`<p class="hdDoc">Tên chữ: <b class="ko">${esc(q.ten)}</b></p>`:''}
+    ${q.cong?`<p class="hdDoc ko" style="font-size:22px">${esc(q.cong)} = ${esc(q.chu)}</p>`:''}
+    <div class="lo"><div class="pa">Đọc là: ${esc(q.am)}</div>
+      <div class="ng">Ví dụ: <b class="ko">${esc(q.viDu)}</b> — ${esc(q.nghia)}</div>
+      ${q.ghi?`<div class="gc">💡 ${esc(q.ghi)}</div>`:''}</div>
+    <p class="hdDoc">${goiY} để ${hienTai<N-1?'học chữ tiếp':'kết thúc bài'}.</p>
+  </div>`;
+  $('btnHocNghe').onclick = () => doc2(q.noi, q.viDu);
 }
 function veQA(q){
   if (traLoi[hienTai]===null){ traLoi[hienTai]=1; capNhatDiem(); }
@@ -746,7 +834,7 @@ function ve(){
       <div class="tabs">${KHOA.map((x,i)=>`<button data-tay-bam data-cap="${i}" class="${i===capChon?'chon':''}"><b>${esc(x.cap)}</b><span class="ko">${esc(x.ko)}</span></button>`).join('')}</div>
       <p class="mota">${esc(k.mota)} · ${CHAM?'chạm vào một bài để bắt đầu':'chỉ ngón trỏ vào một bài để bắt đầu'}</p>
       <div class="dsbai">${k.bai.map((b,i)=>{const dc=diemCao(capChon,i);
-        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} ${({doc:'câu · đọc to 🎤',hoi:'câu · hội thoại',qa:'câu hỏi & trả lời mẫu',xep:'câu · sắp xếp câu'})[b.loai]||'câu'}${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
+        return `<button data-tay-bam data-bai="${i}"><span class="sb">Bài ${i+1}</span><b>${esc(b.ten)}</b><small>${b.cau.length} ${b.loai==='hoc'?'':''}${({doc:'câu · đọc to 🎤',hoi:'câu · hội thoại',qa:'câu hỏi & trả lời mẫu',hoc:'thẻ học · có nghe',xep:'câu · sắp xếp câu'})[b.loai]||'câu'}${dc>=0?` · Cao nhất: ${dc}/${b.cau.length}`:''}</small>${dc===b.cau.length?'<i class="sao">★</i>':''}</button>`}).join('')}</div>
       ${CHAM||camOn?'':'<p class="mota">Muốn dùng cử chỉ tay thì bấm <b>Bật camera</b> ở dưới.</p>'}
     </div>`;
     giua.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { capChon = +b.dataset.cap; luu.set('cap',capChon); ve(); });
@@ -763,8 +851,8 @@ function ve(){
     const {d}=capNhatDiem();
     const nx = d===N?'Tuyệt đối! 최고예요!':d>=N*.8?'Giỏi lắm! 잘했어요!':d>=N*.5?'Khá rồi, cố thêm chút nữa! 화이팅!':'Làm lại để nhớ bài hơn nhé! 화이팅!';
     const ke = baiKe(capChon, baiChon);
-    const laQA = KHOA[capChon].bai[baiChon].loai==='qa';
-    giua.innerHTML = `<div class="manhinh"><p class="sb">${esc(nhanBai())} — ${esc(KHOA[capChon].bai[baiChon].ten)}</p><h2>Hoàn thành!</h2>${laQA?`<p>Chị đã học xong ${N} câu hỏi phỏng vấn. Học lại vài lần để thuộc lòng nhé! 화이팅!</p>`:`<div class="lon">${d}/${N}</div>
+    const laQA = ['qa','hoc'].includes(KHOA[capChon].bai[baiChon].loai);
+    giua.innerHTML = `<div class="manhinh"><p class="sb">${esc(nhanBai())} — ${esc(KHOA[capChon].bai[baiChon].ten)}</p><h2>Hoàn thành!</h2>${laQA?`<p>Chị đã học xong ${N} ${KHOA[capChon].bai[baiChon].loai==='hoc'?'thẻ':'câu hỏi phỏng vấn'}. Học lại vài lần để thuộc lòng nhé! 화이팅!</p>`:`<div class="lon">${d}/${N}</div>
       <p class="ko">${esc(nx)}</p>`}
       <div class="hang">${ke?`<button class="do" data-tay-bam id="btnKe">Bài tiếp theo: ${esc(KHOA[ke[0]].cap)} · Bài ${ke[1]+1}</button>`:''}
       <button data-tay-bam id="btnLai">Làm lại bài này</button><button data-tay-bam id="btnDS">Danh sách bài</button></div>
@@ -777,6 +865,7 @@ function ve(){
   // hoc
   const q = BO[hienTai], t = traLoi[hienTai];
   if (q.loai==='qa') return veQA(q);
+  if (q.loai==='hoc') return veHoc(q);
   if (q.loai==='doc') return veDoc(q, t);
   if (q.loai==='xep') return veXep(q, t);
   const daTL = t!==null;
